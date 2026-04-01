@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Green Park — Where the River Meets the Table</title>
+
+<!-- FONTS -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<style>
+
+/* ============================================================
+   MODULE 0 — DESIGN SYSTEM TOKENS
+   ============================================================ */
+
+:root {
+  --gp-cream:        #FAFAF7;
+  --gp-ink:          #1A1A18;
+  --gp-green:        #1C3A2B;
+  --gp-green-deep:   #0F1A12;
+  --gp-gold:         #C9A84C;
+  --gp-stone:        #E8E4DC;
+  --gp-mist:         rgba(250, 250, 247, 0.82);
+  --gp-overlay-dark: rgba(26, 26, 24, 0.42);
+  --gp-shadow-green: rgba(28, 58, 43, 0.08);
+
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body:    'DM Sans', sans-serif;
+
+  --text-display:  clamp(2.6rem, 8vw, 6rem);
+  --text-h1:       clamp(2.2rem, 5vw, 4.2rem);
+  --text-h2:       clamp(1.6rem, 3.2vw, 3rem);
+  --text-h3:       clamp(1.3rem, 2.2vw, 2.2rem);
+  --text-label:    0.72rem;
+  --text-body:     1rem;
+  --text-small:    0.8125rem;
+
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3:  12px;
+  --sp-4:  16px;
+  --sp-6:  24px;
+  --sp-8:  32px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-24: 96px;
+  --sp-32: 128px;
+  --sp-40: 160px;
+
+  --section-pad-v: clamp(96px, 11vh, 160px);
+
+  --ease-out-premium:   cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout-premium: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in-premium:    cubic-bezier(0.4, 0, 1, 1);
+
+  --dur-instant:   150ms;
+  --dur-fast:      250ms;
+  --dur-base:      400ms;
+  --dur-medium:    600ms;
+  --dur-slow:      900ms;
+  --dur-cinematic: 1400ms;
+
+  --container-max: 1440px;
+  --container-pad: clamp(24px, 5.5vw, 80px);
+  --navbar-height: 72px;
+
+  --radius-sm:   8px;
+  --radius-md:   16px;
+  --radius-lg:   24px;
+  --radius-pill: 999px;
+}
+
+/* ============================================================
+   BASE RESET
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: auto;
+  scroll-padding-top: var(--navbar-height);
+}
+
+body {
+  background: var(--gp-cream);
+  color: var(--gp-ink);
+  font-family: var(--font-body);
+  font-weight: 400;
+  line-height: 1.75;
+  overflow-x: hidden;
+}
+
+img, video { display: block; max-width: 100%; }
+
+/* ============================================================
+   INTRO LOADING OVERLAY
+   FIX §1b — default background is --gp-green-deep, NOT cream.
+   Prevents blank cream flash during slow network loads.
+   ============================================================ */
+
+#gp-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  /* FIX §1b: dark default — no blank cream flash on slow loads */
+  background: var(--gp-green-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+}
+
+.intro-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+
+/* ─── FIX §1a — Frame 1: TROPICAL river. Karnataka-adjacent warmth.
+   Replaced Swiss Alps (photo-1506905925346) with a warm tropical
+   river scene. Replace with actual GP river asset in production.  ─── */
+.intro-frame--river {
+  background: var(--gp-green-deep);
+}
+
+/* Photo layer — actual <div> child so GSAP can animate scale directly.
+   FIX §5c — scale is on a div, not ::before pseudo-element.
+   Eliminates the CSS-transition / GSAP-timeline sync conflict.     */
+.intro-frame--river .frame-photo,
+.intro-frame--dish  .frame-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center center;
+  transform: scale(1.06); /* initial — GSAP will animate to 1.0 */
+}
+
+.intro-frame--river .frame-photo {
+  /* FIX §1a — warm tropical river: Kerala/coastal South India water.
+     Production: replace with Green Park's actual river video frame. */
+  background-image: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1800&q=80');
+  background-position: center 55%;
+}
+
+.intro-frame--dish .frame-photo {
+  /* Coastal South Indian seafood — warm amber tones, dark surface.
+     Production: replace with Fish Thali close-up.               */
+  background-image: url('https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=1800&q=80');
+  background-position: center center;
+}
+
+/* Cinematic overlay on photo frames */
+.intro-frame--river .frame-overlay,
+.intro-frame--dish  .frame-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(9,21,14,0.22) 0%,
+    transparent 35%,
+    rgba(9,21,14,0.45) 100%
+  );
+  z-index: 1;
+}
+
+/* Final frame — logo on cream */
+.intro-frame--logo {
+  background: var(--gp-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.intro-logo-mark {
+  opacity: 0;
+  transform: translateY(14px);
+  text-align: center;
+}
+
+.intro-logo-mark svg {
+  width: clamp(180px, 22vw, 280px);
+  height: auto;
+  overflow: visible;
+}
+
+/* FIX §3c — italic + uppercase removed. Roman uppercase only.
+   Cormorant italic uppercase at small sizes is illegible.    */
+.intro-tagline-small {
+  opacity: 0;
+  font-family: var(--font-display);
+  font-style: normal;       /* FIX: was italic — contradicts uppercase */
+  font-weight: 300;
+  font-size: clamp(0.75rem, 1.0vw, 0.875rem);
+  color: rgba(26,26,24,0.45);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  transform: translateY(8px);
+}
+
+/* FIX §5d — counter: no mix-blend-mode difference.
+   Color controlled explicitly by GSAP for each frame context.
+   Starts as cream (dark frames 1 & 2), switches to ink (Frame 3). */
+.intro-counter {
+  position: absolute;
+  bottom: var(--sp-8);
+  right: var(--sp-8);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 300;
+  color: var(--gp-cream); /* GSAP switches to --gp-ink on Frame 3 entry */
+  opacity: 0;
+  letter-spacing: 0.12em;
+  /* mix-blend-mode: difference — REMOVED. Unpredictable on photography. */
+}
+
+/* FIX §10 — Skip intro button */
+#intro-skip {
+  position: absolute;
+  bottom: var(--sp-8);
+  left: var(--sp-8);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: rgba(250,250,247,0.35);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  opacity: 0;
+  transition: color 200ms var(--ease-out-premium);
+  z-index: 10;
+}
+
+#intro-skip:hover { color: rgba(250,250,247,0.7); }
+
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+
+.gp-navbar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  height: var(--navbar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--container-pad);
+  opacity: 0;
+  transition:
+    background 400ms var(--ease-out-premium),
+    backdrop-filter 400ms var(--ease-out-premium);
+}
+
+.gp-navbar::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(201,168,76,0.35), transparent);
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out-premium);
+}
+
+.gp-navbar.scrolled::after { opacity: 1; }
+
+.gp-navbar.scrolled {
+  background: var(--gp-mist);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.nav-links {
+  display: flex;
+  gap: var(--sp-8);
+  list-style: none;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+}
+
+.nav-links a {
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: 400;
+  color: rgba(250,250,247,0.8);
+  text-decoration: none;
+  letter-spacing: 0.05em;
+  position: relative;
+  transition: color var(--dur-fast) var(--ease-out-premium);
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0;
+  width: 0; height: 1px;
+  background: var(--gp-gold);
+  transition: width 300ms var(--ease-out-premium);
+}
+
+.nav-links a:hover { color: var(--gp-cream); }
+.nav-links a:hover::after { width: 100%; }
+
+.nav-logo {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.nav-logo svg { width: 110px; height: auto; }
+
+.nav-cta {
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--gp-gold);
+  text-decoration: none;
+  letter-spacing: 0.07em;
+  border: 1px solid var(--gp-gold);
+  padding: var(--sp-3) var(--sp-6);
+  transition:
+    background var(--dur-fast) var(--ease-out-premium),
+    color var(--dur-fast) var(--ease-out-premium);
+}
+
+.nav-cta:hover {
+  background: var(--gp-gold);
+  color: var(--gp-green);
+}
+
+/* Mobile hamburger */
+.nav-hamburger {
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--sp-2);
+  flex-direction: column;
+  gap: 6px;
+  z-index: 200;
+}
+
+.nav-hamburger span {
+  display: block;
+  height: 1.5px;
+  background: var(--gp-cream);
+  transition:
+    transform 300ms var(--ease-inout-premium),
+    opacity   200ms var(--ease-out-premium),
+    width     300ms var(--ease-out-premium);
+  transform-origin: center;
+}
+
+.nav-hamburger span:nth-child(1) { width: 28px; }
+.nav-hamburger span:nth-child(2) { width: 20px; }
+
+.nav-hamburger.open span:nth-child(1) {
+  width: 24px;
+  transform: translateY(7.5px) rotate(45deg);
+}
+.nav-hamburger.open span:nth-child(2) {
+  width: 24px;
+  transform: translateY(-7.5px) rotate(-45deg);
+}
+
+/* Mobile overlay
+   FIX §7a — z-index: 150 explicitly declared */
+.nav-mobile-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150; /* FIX: was undeclared — now explicit, above navbar(100) */
+  background: var(--gp-green);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 0 var(--container-pad);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms var(--ease-out-premium);
+}
+
+/* FIX §8b — grain on mobile overlay: SVG filter replaced with
+   static tiled noise PNG (base64). Zero repaint cost on open. */
+.nav-mobile-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Static noise PNG — no feTurbulence filter cost */
+  background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAMAAAAp4XiDAAAAUVBMVEWFhYWDg4N3d3dtbW17e3t1dXWBgYGHh4t5eXlzc3OLi4ubm5uVlZWPj4+NjY19fX2JiYl/f39ra2uRkZGTk5OXl5eZmZmlpaWqqqq0tLQdAQB4AAAAS3RSTlMABQgMEBQYHCAkKCwwNDg8QERITERUV1xgZGhscHR4fICEiIyQlJicoKSoqrCys7i8v8LFyszQ1Nfa3eHk5+rt8PP2+Pv+0wAHGAAAARxJREFUeNrl1utKwzAUBeCi4m3e5n2b5f0fU2eaBELt0p+B/Qdh8eVAc8g5SRMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQNd1t+kNAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4I9/k5wQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEEIIIYQQQgghhBBCCCGEEMIHfAEqMgUAAAAASUVORK5CYII=");
+  background-size: 50px 50px;
+  opacity: 0.03;
+  pointer-events: none;
+}
+
+.nav-mobile-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.nav-mobile-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-8);
+  width: 100%;
+}
+
+.nav-mobile-links li { overflow: hidden; }
+
+.nav-mobile-links a {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(2.4rem, 7vw, 3.5rem);
+  color: var(--gp-cream);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  transform: translateY(100%);
+  /* FIX §7b — transition declared without delay here;
+     delays are on li children so they can be cleared on close */
+  transition:
+    transform 500ms var(--ease-out-premium),
+    color     200ms var(--ease-out-premium);
+}
+
+.nav-mobile-overlay.open .nav-mobile-links a { transform: translateY(0); }
+
+/* FIX §7b — stagger delays only on enter; exit clears them via JS */
+.nav-mobile-links li:nth-child(1) a { transition-delay: 60ms;  }
+.nav-mobile-links li:nth-child(2) a { transition-delay: 110ms; }
+.nav-mobile-links li:nth-child(3) a { transition-delay: 160ms; }
+.nav-mobile-links li:nth-child(4) a { transition-delay: 210ms; }
+.nav-mobile-links li:nth-child(5) a { transition-delay: 260ms; }
+
+.nav-mobile-links a:hover { color: var(--gp-gold); }
+
+.nav-mobile-footer {
+  margin-top: auto;
+  padding-bottom: calc(var(--sp-8) + env(safe-area-inset-bottom, 0px));
+  padding-top: var(--sp-12);
+}
+
+.nav-mobile-footer p {
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: 300;
+  color: rgba(250,250,247,0.4);
+  letter-spacing: 0.06em;
+  line-height: 1.8;
+}
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+
+.hero {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* FIX §6b — dead CSS transform removed. GSAP fromTo owns this state. */
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* transform: scale(1.08) — REMOVED. GSAP fromTo sets initial state. */
+}
+
+/* FIX §6c — very slow ambient horizontal pan: 30s, subliminal movement */
+.hero__bg-gradient {
+  width: 100%;
+  height: 100%;
+  background-size: 120% 100%;
+  background:
+    radial-gradient(ellipse 90% 50% at 70% 80%,
+      rgba(180,130,55,0.22) 0%,
+      transparent 60%),
+    radial-gradient(ellipse 60% 70% at 15% 25%,
+      rgba(28,58,43,0.7) 0%,
+      transparent 65%),
+    radial-gradient(ellipse 50% 40% at 85% 15%,
+      rgba(20,42,30,0.5) 0%,
+      transparent 55%),
+    linear-gradient(
+      162deg,
+      #091510 0%, #132a1e 14%, #1e4232 26%, #2a5a42 38%,
+      #3d7055 52%, #2e5c44 64%, #1a3a2a 78%, #0d1f16 90%,
+      #090f0b 100%
+    );
+  position: relative;
+  /* FIX §6c: ambient pan — 30s, alternate, subliminal depth */
+  animation: hero-ambient-pan 30s ease-in-out infinite alternate;
+}
+
+@keyframes hero-ambient-pan {
+  from { background-position: 0% 50%; }
+  to   { background-position: 100% 50%; }
+}
+
+.hero__bg-gradient::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 35% 60% at 72% 45%,
+      rgba(201,168,76,0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 20% 35% at 40% 70%,
+      rgba(201,168,76,0.07) 0%, transparent 55%);
+}
+
+/* Grain — numOctaves: 2, overlay blend */
+.hero__bg-gradient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.045'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: 0.6;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+/* Vignette */
+.hero__vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 110% 110% at 50% 50%,
+      transparent 25%, rgba(9,21,14,0.3) 75%, rgba(9,21,14,0.7) 100%),
+    linear-gradient(to bottom,
+      rgba(9,21,14,0.3) 0%, transparent 25%, transparent 50%, rgba(9,21,14,0.55) 100%);
+  pointer-events: none;
+}
+
+/* Top hairline */
+.hero__top-rule {
+  position: absolute;
+  top: var(--navbar-height);
+  left: 0; right: 0;
+  height: 1px;
+  z-index: 5;
+  background: linear-gradient(to right, transparent, rgba(201,168,76,0.38), transparent);
+  transform-origin: left;
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+/* River horizon SVG motif */
+.hero__river-horizon {
+  position: absolute;
+  bottom: 28%;
+  left: 0; right: 0;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hero__river-horizon svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Botanical decorations */
+.hero__botanical {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero__botanical svg {
+  position: absolute;
+  opacity: 0;
+}
+
+.botanical-left {
+  left: -10px;
+  bottom: 12%;
+  width: clamp(100px, 14vw, 190px);
+  transform: rotate(-6deg);
+}
+
+.botanical-right {
+  right: -10px;
+  top: 18%;
+  width: clamp(90px, 11vw, 160px);
+  transform: rotate(10deg) scaleX(-1);
+}
+
+/* FIX §2a — Coordinates moved: no longer top-right (competing with nav CTA).
+   Now vertically centered on right side, counterbalancing left content.    */
+.hero__coords {
+  position: absolute;
+  top: 50%;
+  right: var(--container-pad);
+  transform: translateY(-50%);
+  z-index: 10;
+  opacity: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+
+.hero__coords span {
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.13em;
+  color: rgba(250,250,247,0.28);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hero content — left-anchored, bottom third
+   FIX §4a — bottom: clamp() replaces bare 18% — stable across tall/short screens */
+.hero__content {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: min(680px, 90vw);
+}
+/* FIX §9b — left-side vertical gold accent thread */
+.hero__content::before {
+  display: none;
+}
+
+.hero__content.content-revealed::before {
+  opacity: 0;
+}
+
+/* Overline */
+.hero__label {
+  display: inline-block;
+  font-family: var(--font-body);
+  font-size: var(--text-label);
+  font-weight: 500;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gp-gold);
+  margin-bottom: var(--sp-4);
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+/* Headline
+   FIX §3a — word-spacing REMOVED from headline (conflicts with &nbsp;).
+   &nbsp; inside word-inner is the sole spacing mechanism.
+   FIX §3a — single source of truth for spacing. */
+.hero__headline {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--gp-cream);
+  margin-bottom: var(--sp-3);
+  opacity: 0;
+  /* word-spacing: 0.08em — REMOVED. Conflicts with &nbsp; = double-spacing. */
+}
+
+.hero__headline .word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.hero__headline .word-inner {
+  display: inline-block;
+  transform: translateY(110%);
+  will-change: transform;
+}
+
+.hero__headline .word--accent .word-inner {
+  color: var(--gp-gold);
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* Gold rule — left-aligned, directional gradient */
+.hero__rule {
+  width: 0;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(201,168,76,0.7) 50%,
+    rgba(201,168,76,0.2),
+    transparent
+  );
+  margin: 0 auto 28px auto;
+  opacity: 0;
+}
+
+/* Tagline
+   FIX §3b — max-width: 480px → 52ch (typography-relative, not pixel) */
+.hero__tagline {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.6vw, 1.25rem);
+  font-weight: 300;
+  font-style: italic;
+  color: rgba(250,250,247,0.68);
+  letter-spacing: 0.03em;
+  margin-bottom: 52px;
+  opacity: 0;
+  transform: translateY(16px);
+  max-width: 52ch; /* FIX: was 480px — now character-relative */
+}
+
+/* CTA group — vertical column */
+.hero__cta-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-6);
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+/* Primary CTA — rotating circle
+   FIX §9a — icon removed. 3-element inner hierarchy: name / rule / subtitle */
+.cta-primary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 136px;
+  height: 136px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.cta-primary__ring {
+  position: absolute;
+  inset: 0;
+  animation: cta-rotate 22s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-primary__ring { animation: none; }
+  .cta-primary {
+    border: 1px solid rgba(201,168,76,0.45);
+    border-radius: 50%;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.cta-primary__ring svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* FIX §9a — redesigned center: name / thin gold line / subtitle.
+   No icon. The circle center has considered typographic hierarchy. */
+.cta-primary__center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+}
+
+/* "Reserve" — Cormorant Garamond Italic, gold */
+.cta-primary__name {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-size: 17px;
+  color: var(--gp-gold);
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+/* Thin center rule inside CTA */
+.cta-primary__divider {
+  width: 28px;
+  height: 1px;
+  background: rgba(201,168,76,0.5);
+}
+
+/* "Your Table" — DM Sans, small, cream */
+.cta-primary__subtitle {
+  font-family: var(--font-body);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: rgba(250,250,247,0.65);
+  line-height: 1;
+}
+
+@keyframes cta-rotate {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.cta-primary:hover .cta-primary__ring {
+  animation-duration: 8s;
+}
+
+/* Secondary CTA */
+.cta-secondary {
+  font-family: var(--font-body);
+  font-size: var(--text-small);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: rgba(250,250,247,0.55);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  position: relative;
+  padding-bottom: 3px;
+  padding-left: 2px;
+  transition: color var(--dur-fast) var(--ease-out-premium);
+}
+
+.cta-secondary::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 1px;
+  background: var(--gp-gold);
+  transition: width 300ms var(--ease-out-premium);
+}
+
+.cta-secondary:hover { color: var(--gp-cream); }
+.cta-secondary:hover::after { width: 100%; }
+
+.cta-secondary__arrow {
+  display: inline-block;
+  transition: transform var(--dur-fast) var(--ease-out-premium);
+  font-size: 13px;
+}
+
+.cta-secondary:hover .cta-secondary__arrow { transform: translateX(5px); }
+
+/* Scroll indicator */
+.hero__scroll {
+  position: absolute;
+  bottom: calc(var(--sp-8) + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  opacity: 0;
+}
+
+.hero__scroll-text {
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(250,250,247,0.35);
+  font-weight: 400;
+}
+
+.hero__scroll-line {
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(to bottom, rgba(201,168,76,0.55), transparent);
+  transform-origin: top;
+  animation: scroll-pulse 2.6s var(--ease-inout-premium) infinite;
+}
+
+@keyframes scroll-pulse {
+  0%   { transform: scaleY(0); opacity: 0; }
+  30%  { opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* FIX §2b — Location badge: bottom offset raised to --sp-12 (48px)
+   to prevent overlap with scroll indicator zone at compressed widths */
+.hero__location {
+  position: absolute;
+  bottom: calc(var(--sp-12) + env(safe-area-inset-bottom, 0px));
+  right: var(--container-pad);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  opacity: 0;
+}
+
+.hero__location-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gp-gold);
+  flex-shrink: 0;
+  animation: location-pulse 3.2s ease-in-out infinite;
+}
+
+@keyframes location-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.35; transform: scale(0.65); }
+}
+
+.hero__location-text {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(250,250,247,0.4);
+  font-weight: 300;
+}
+
+/* ============================================================
+   PROOF SECTION
+   ============================================================ */
+
+.proof-section {
+  height: 60vh;
+  background: var(--gp-cream);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.proof-section p {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: var(--text-h2);
+  color: var(--gp-ink);
+  opacity: 0.1;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+/* Tablet
+   FIX §7c — hero content max-width explicitly capped at tablet breakpoint */
+@media (max-width: 1024px) {
+  .hero__content {
+    /* FIX: calc-based max-width prevents right-edge crowding at 768–1024px */
+    max-width: min(580px, calc(100vw - (var(--container-pad) * 2) - 20px));
+    bottom: clamp(var(--sp-16), 12vh, var(--sp-24));
+  }
+
+  /* Coordinates shift to bottom-left at tablet */
+  .hero__coords {
+    top: auto;
+    bottom: calc(var(--sp-12) + env(safe-area-inset-bottom, 0px));
+    right: auto;
+    left: var(--container-pad);
+    transform: none;
+    align-items: flex-start;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  :root { --navbar-height: 60px; }
+
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+
+  .hero__content {
+    bottom: 14%;
+    max-width: calc(100vw - (var(--container-pad) * 2));
+  }
+
+  /* Left accent thread hidden on mobile — too close to edge */
+  .hero__content::before { display: none; }
+
+  .hero__scroll { display: none; }
+  .hero__coords { display: none; }
+
+  .cta-primary { width: 118px; height: 118px; }
+
+  .hero__tagline {
+    margin-bottom: 40px;
+    max-width: 100%;
+  }
+
+  .botanical-right { display: none; }
+
+  .botanical-left {
+    opacity: 0.4;
+    bottom: 5%;
+  }
+}
+
+/* FIX §3a mobile letter-spacing */
+@media (max-width: 400px) {
+  .hero__headline { letter-spacing: -0.01em; }
+}
+
+
+.sr {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 800ms var(--ease-out-premium),
+              transform 800ms var(--ease-out-premium);
+}
+.sr.revealed { opacity: 1; transform: translateY(0); }
+
+.split-word { display: inline-block; overflow: hidden; vertical-align: bottom; white-space: nowrap; }
+.split-word-inner {
+  display: inline-block; transform: translateY(110%); will-change: transform;
+  transition: transform 1000ms var(--ease-out-premium);
+}
+.split-word.revealed .split-word-inner { transform: translateY(0); }
+
+.statement {
+  position: relative; min-height: 100svh; display: flex; align-items: center; justify-content: center;
+  background: var(--gp-cream); overflow: hidden; padding: var(--section-pad-v) var(--container-pad);
+}
+.statement__bg-numeral {
+  position: absolute; font-family: var(--font-display); font-size: clamp(200px, 30vw, 420px);
+  font-weight: 600; color: rgba(26,26,24,0.028); line-height: 1; letter-spacing: -0.05em;
+  pointer-events: none; user-select: none; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.statement__rule-top, .statement__rule-bottom {
+  position: absolute; left: var(--container-pad); right: var(--container-pad); height: 1px;
+  background: linear-gradient(to right, transparent, rgba(201,168,76,0.22), transparent);
+  transform-origin: left; transform: scaleX(0); opacity: 0;
+}
+.statement__rule-top { top: var(--sp-16); }
+.statement__rule-bottom { bottom: var(--sp-16); }
+.statement__inner { position: relative; z-index: 2; text-align: center; max-width: 1100px; }
+
+.statement__sublabel {
+  font-family: var(--font-body); font-size: var(--text-label); font-weight: 500;
+  letter-spacing: 0.28em; text-transform: uppercase; color: var(--gp-gold);
+  opacity: 0; transform: translateY(10px);
+  transition: opacity 600ms var(--ease-out-premium), transform 600ms var(--ease-out-premium);
+  margin-bottom: var(--sp-8); display: block;
+}
+.statement__text {
+  font-family: var(--font-display); font-size: var(--text-display); font-weight: 300;
+  font-style: italic; line-height: 1.08; letter-spacing: -0.02em; color: var(--gp-ink);
+}
+.statement__accent { color: var(--gp-gold); font-style: normal; font-weight: 600; }
+.statement__sub {
+  margin-top: var(--sp-8); font-family: var(--font-display); font-size: clamp(0.85rem, 1.3vw, 1.05rem);
+  font-style: italic; font-weight: 300; color: rgba(26,26,24,0.42); letter-spacing: 0.04em;
+  opacity: 0; transform: translateY(12px);
+  transition: opacity 700ms var(--ease-out-premium) 0.6s, transform 700ms var(--ease-out-premium) 0.6s;
+}
+.statement__side-label {
+  position: absolute; font-family: var(--font-body); font-size: 10px; font-weight: 400;
+  letter-spacing: 0.2em; text-transform: uppercase; color: rgba(26,26,24,0.22);
+  writing-mode: vertical-rl; text-orientation: mixed; opacity: 0; transition: opacity 1s var(--ease-out-premium) 1.2s;
+}
+.statement__side-label--left { left: var(--container-pad); bottom: 25%; transform: rotate(180deg); }
+.statement__side-label--right { right: var(--container-pad); top: 25%; }
+
+.statement.is-active .statement__sublabel,
+.statement.is-active .statement__sub,
+.statement.is-active .statement__side-label { opacity: 1; transform: translateY(0); }
+.statement.is-active .statement__rule-top,
+.statement.is-active .statement__rule-bottom {
+  transform: scaleX(1); opacity: 1; transition: transform 1.2s var(--ease-out-premium) 0.3s, opacity 0.1s 0.3s;
+}
+
+.carousel-section { background: var(--gp-cream); padding: var(--section-pad-v) 0; overflow: hidden; }
+.carousel-section__header {
+  padding: 0 var(--container-pad); margin-bottom: var(--sp-16); display: flex; align-items: flex-end; justify-content: space-between;
+}
+.carousel-section__header-left { max-width: 500px; }
+.carousel-section__title {
+  font-family: var(--font-display); font-size: var(--text-h1); font-weight: 300;
+  font-style: italic; line-height: 1.1; letter-spacing: -0.018em; color: var(--gp-ink);
+}
+.carousel-nav { display: flex; align-items: center; gap: var(--sp-4); flex-shrink: 0; }
+.carousel-nav__btn {
+  width: 52px; height: 52px; border: 1px solid rgba(26,26,24,0.18); background: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color 250ms var(--ease-out-premium), background 250ms var(--ease-out-premium);
+  position: relative; overflow: hidden;
+}
+.carousel-nav__btn::before {
+  content: ''; position: absolute; inset: 0; background: var(--gp-gold);
+  transform: scaleX(0); transform-origin: left; transition: transform 300ms var(--ease-out-premium); z-index: 0;
+}
+.carousel-nav__btn:hover { border-color: var(--gp-gold); }
+.carousel-nav__btn:hover::before { transform: scaleX(1); }
+.carousel-nav__btn svg { position: relative; z-index: 1; transition: stroke 300ms var(--ease-out-premium); }
+.carousel-nav__btn:hover svg { stroke: var(--gp-green); }
+.carousel-nav__count {
+  font-family: var(--font-body); font-size: var(--text-small); font-weight: 300;
+  color: rgba(26,26,24,0.4); letter-spacing: 0.1em; min-width: 52px; text-align: center;
+}
+.carousel-track-wrap { position: relative; }
+.carousel-track {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch; gap: 0; padding: 0 var(--container-pad);
+  padding-right: calc(var(--container-pad) + 8vw); scrollbar-width: none; cursor: grab;
+}
+.carousel-track::-webkit-scrollbar { display: none; }
+.carousel-track.is-grabbing { cursor: grabbing; }
+
+.carousel-progress {
+  position: absolute; bottom: 0; left: var(--container-pad); right: var(--container-pad);
+  height: 1px; background: rgba(26,26,24,0.08); margin-top: var(--sp-8);
+}
+.carousel-progress__fill {
+  height: 100%; background: var(--gp-gold); width: 20%; transition: width 400ms var(--ease-out-premium);
+}
+.dish-slide {
+  flex: 0 0 clamp(320px, 48vw, 680px); scroll-snap-align: start; scroll-snap-stop: always;
+  padding-right: clamp(16px, 3vw, 40px); position: relative;
+}
+.dish-slide__img-wrap {
+  position: relative; aspect-ratio: 4/3; border-radius: var(--radius-lg); overflow: hidden;
+  margin-bottom: var(--sp-6); background: var(--gp-stone);
+}
+.dish-slide__curtain {
+  position: absolute; inset: 0; background: var(--gp-green); transform-origin: right;
+  z-index: 2; border-radius: var(--radius-lg);
+}
+.dish-slide__img {
+  width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 600ms var(--ease-out-premium);
+}
+.dish-slide:hover .dish-slide__img { transform: scale(1.0); }
+.dish-slide:nth-child(1) .dish-slide__img-wrap { background: linear-gradient(135deg, #3d2010, #8b4513, #c9732a); }
+.dish-slide:nth-child(2) .dish-slide__img-wrap { background: linear-gradient(135deg, #1a2d1a, #2d4a2d, #4a7a3d); }
+.dish-slide:nth-child(3) .dish-slide__img-wrap { background: linear-gradient(135deg, #2d1a0a, #5c3518, #8b5e3c); }
+.dish-slide:nth-child(4) .dish-slide__img-wrap { background: linear-gradient(135deg, #1a1a3d, #2d2d6b, #4a4a9a); }
+.dish-slide:nth-child(5) .dish-slide__img-wrap { background: linear-gradient(135deg, #3d2d10, #7a5c20, #c9a84c); }
+.dish-slide__number {
+  position: absolute; top: var(--sp-4); left: var(--sp-4); font-family: var(--font-body);
+  font-size: 11px; font-weight: 300; color: rgba(250,250,247,0.6); letter-spacing: 0.1em;
+  z-index: 3; background: rgba(15,26,18,0.4); padding: 3px 8px; border-radius: 20px; backdrop-filter: blur(4px);
+}
+.dish-slide__tag {
+  position: absolute; top: var(--sp-4); right: var(--sp-4); font-family: var(--font-body);
+  font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gp-gold); z-index: 3; background: rgba(15,26,18,0.55); padding: 4px 10px;
+  border-radius: 20px; backdrop-filter: blur(4px); border: 1px solid rgba(201,168,76,0.25);
+}
+.dish-slide__meta { display: flex; align-items: baseline; gap: var(--sp-4); margin-bottom: var(--sp-2); }
+.dish-slide__name {
+  font-family: var(--font-display); font-size: var(--text-h2); font-weight: 300; font-style: italic;
+  letter-spacing: -0.015em; color: var(--gp-ink); line-height: 1.1;
+}
+.dish-slide__desc {
+  font-family: var(--font-body); font-size: var(--text-small); font-weight: 300;
+  color: rgba(26,26,24,0.52); line-height: 1.65; max-width: 44ch; margin-top: var(--sp-2);
+}
+.dish-slide__dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gp-gold); flex-shrink: 0; margin-bottom: 3px; }
+
+.panels { display: flex; height: 90svh; min-height: 560px; position: relative; overflow: hidden; }
+.panels__divider {
+  position: absolute; left: 50%; top: 0; bottom: 0; width: 1px;
+  background: linear-gradient(to bottom, transparent 0%, rgba(201,168,76,0.4) 20%, rgba(201,168,76,0.4) 80%, transparent 100%);
+  z-index: 10; transform-origin: center; transition: opacity 400ms var(--ease-out-premium);
+}
+.panel { position: relative; width: 50%; overflow: hidden; cursor: pointer; flex-shrink: 0; }
+.panel__bg {
+  position: absolute; inset: 0; z-index: 0; transform: scale(1.05); transition: transform 800ms var(--ease-out-premium);
+  background-size: cover; background-position: center;
+}
+.panel--dine .panel__bg { background-image: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=1400&q=80'); }
+.panel--celebrate .panel__bg {
+  background-image: url('https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=1400&q=80');
+  background-position: center 30%;
+}
+.panel__overlay {
+  position: absolute; inset: 0; z-index: 1;
+  background: linear-gradient(to bottom, rgba(9,21,14,0.28) 0%, rgba(9,21,14,0.15) 40%, rgba(9,21,14,0.55) 100%);
+  transition: background 500ms var(--ease-out-premium);
+}
+.panel__content {
+  position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: var(--sp-12); text-align: center;
+}
+.panel__label {
+  font-family: var(--font-display); font-size: clamp(3.5rem, 7vw, 7rem); font-weight: 300;
+  font-style: italic; color: var(--gp-cream); letter-spacing: -0.02em; line-height: 1;
+  transition: transform 500ms var(--ease-out-premium), letter-spacing 500ms var(--ease-out-premium);
+}
+.panel__sub { margin-top: var(--sp-6); overflow: hidden; max-height: 0; opacity: 0; transition: max-height 600ms var(--ease-out-premium), opacity 400ms var(--ease-out-premium); }
+.panel__sub-desc {
+  font-family: var(--font-display); font-size: clamp(0.85rem, 1.3vw, 1.1rem); font-style: italic;
+  font-weight: 300; color: rgba(250,250,247,0.72); letter-spacing: 0.04em; line-height: 1.6; max-width: 32ch; margin: 0 auto var(--sp-6);
+}
+.panel__sub-cta {
+  display: inline-flex; align-items: center; gap: var(--sp-2); font-family: var(--font-body);
+  font-size: var(--text-small); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--gp-gold); text-decoration: none; padding-bottom: 2px; border-bottom: 1px solid rgba(201,168,76,0.4);
+  transition: border-color 250ms var(--ease-out-premium), gap 250ms var(--ease-out-premium);
+}
+.panel__sub-cta:hover { border-color: var(--gp-gold); gap: var(--sp-4); }
+.panel__oval {
+  position: absolute; bottom: -60px; width: clamp(180px, 22vw, 300px); aspect-ratio: 2/3;
+  border-radius: var(--radius-pill); overflow: hidden; border: 1px solid rgba(201,168,76,0.2);
+  transform: translateY(30px); opacity: 0; transition: transform 600ms var(--ease-out-premium), opacity 400ms var(--ease-out-premium); z-index: 2;
+}
+.panel--dine .panel__oval { left: var(--sp-8); }
+.panel--celebrate .panel__oval { right: var(--sp-8); }
+.panel__oval img { width: 100%; height: 100%; object-fit: cover; }
+.panel--dine .panel__oval { background: linear-gradient(180deg, #2a1a0a, #8b5e3c); }
+.panel--celebrate .panel__oval { background: linear-gradient(180deg, #1a0a0a, #5c1a1a); }
+.panel__parallax-obj {
+  position: absolute; width: 120px; height: 120px; border-radius: 50%;
+  border: 1px solid rgba(201,168,76,0.15); pointer-events: none; transition: transform 200ms linear; z-index: 2;
+}
+.panel--dine .panel__parallax-obj { top: 20%; right: 10%; }
+.panel--celebrate .panel__parallax-obj { bottom: 25%; left: 8%; }
+.panel:hover .panel__bg { transform: scale(1.0); }
+.panel:hover .panel__overlay { background: linear-gradient(to bottom, rgba(9,21,14,0.15) 0%, rgba(9,21,14,0.05) 40%, rgba(9,21,14,0.4) 100%); }
+.panel:hover .panel__label { letter-spacing: -0.01em; transform: translateY(-8px); }
+.panel:hover .panel__sub { max-height: 200px; opacity: 1; }
+.panel:hover .panel__oval { transform: translateY(0); opacity: 1; }
+.panels:hover .panels__divider { opacity: 0.4; }
+@media (max-width: 768px) {
+  .panels { flex-direction: column; height: auto; }
+  .panel { width: 100%; height: 56vw; min-height: 300px; }
+  .panel__label { font-size: clamp(3rem, 10vw, 5rem); }
+  .panel__sub { max-height: none; opacity: 1; }
+  .panel__oval { display: none; }
+  .panels__divider {
+    left: 0; right: 0; top: 50%; bottom: auto; width: auto; height: 1px;
+    background: linear-gradient(to right, transparent, rgba(201,168,76,0.3), transparent);
+  }
+}
+
+.story { background: var(--gp-cream); padding: var(--section-pad-v) 0; overflow: hidden; }
+.story__inner { max-width: var(--container-max); margin: 0 auto; padding: 0 var(--container-pad); display: grid; grid-template-columns: 60fr 40fr; gap: clamp(var(--sp-12), 6vw, var(--sp-40)); align-items: center; }
+.story__photo-wrap { position: relative; aspect-ratio: 3/4; border-radius: var(--radius-lg); overflow: hidden; background: linear-gradient(160deg, #1a3528, #2d5a42, #3d7055); }
+.story__photo { width: 100%; height: 100%; object-fit: cover; background: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=900&q=80') center/cover no-repeat; transform: scale(1.06); transition: transform 1.2s var(--ease-out-premium); }
+.story.is-visible .story__photo { transform: scale(1.0); }
+.story__curtain { position: absolute; inset: 0; background: var(--gp-green); transform-origin: right; transform: scaleX(1); z-index: 2; border-radius: var(--radius-lg); transition: transform 1.1s var(--ease-inout-premium); }
+.story.is-visible .story__curtain { transform: scaleX(0); }
+.story__photo-label { position: absolute; bottom: var(--sp-6); left: var(--sp-6); z-index: 3; font-family: var(--font-body); font-size: 10px; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(250,250,247,0.5); background: rgba(15,26,18,0.5); padding: 5px 12px; border-radius: 20px; backdrop-filter: blur(6px); opacity: 0; transform: translateY(8px); transition: opacity 600ms var(--ease-out-premium) 1.2s, transform 600ms var(--ease-out-premium) 1.2s; }
+.story.is-visible .story__photo-label { opacity: 1; transform: translateY(0); }
+.story__photo-wrap::before { content: ''; position: absolute; left: 0; top: 10%; bottom: 10%; width: 2px; background: linear-gradient(to bottom, transparent, var(--gp-gold), transparent); z-index: 3; opacity: 0; transition: opacity 800ms var(--ease-out-premium) 1.4s; }
+.story.is-visible .story__photo-wrap::before { opacity: 0.5; }
+.story__text { padding-left: 0; }
+.story__eyebrow { display: flex; align-items: center; gap: var(--sp-4); margin-bottom: var(--sp-8); }
+.story__eyebrow-line { width: 32px; height: 1px; background: var(--gp-gold); flex-shrink: 0; }
+.story__heading { font-family: var(--font-display); font-size: var(--text-h1); font-weight: 300; font-style: italic; line-height: 1.1; letter-spacing: -0.018em; color: var(--gp-ink); margin-bottom: var(--sp-8); }
+.story__heading em { color: var(--gp-gold); font-style: normal; }
+.story__body { font-family: var(--font-body); font-size: var(--text-body); font-weight: 300; line-height: 1.85; color: rgba(26,26,24,0.68); max-width: 58ch; margin-bottom: var(--sp-6); }
+.story__body + .story__body { margin-top: var(--sp-2); }
+.story__quote { margin: var(--sp-8) 0; padding-left: var(--sp-6); border-left: 2px solid var(--gp-gold); }
+.story__quote p { font-family: var(--font-display); font-size: clamp(1rem, 1.6vw, 1.25rem); font-style: italic; font-weight: 300; color: var(--gp-ink); line-height: 1.6; letter-spacing: 0.02em; }
+.story__year { display: inline-flex; align-items: center; gap: var(--sp-4); margin-top: var(--sp-8); font-family: var(--font-body); font-size: var(--text-small); font-weight: 300; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(26,26,24,0.4); }
+.story__year strong { font-family: var(--font-display); font-size: 1.4rem; font-weight: 300; font-style: italic; color: var(--gp-gold); letter-spacing: 0; }
+@media (max-width: 900px) { .story__inner { grid-template-columns: 1fr; gap: var(--sp-12); } .story__photo-wrap { aspect-ratio: 16/9; max-height: 400px; } }
+
+.events { background: var(--gp-green); position: relative; padding: var(--section-pad-v) 0; overflow: hidden; }
+.events::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 200px 200px; opacity: 0.55; mix-blend-mode: overlay; pointer-events: none; z-index: 0;
+}
+.events::after {
+  content: '∞'; position: absolute; right: -2vw; top: 50%; transform: translateY(-50%);
+  font-family: var(--font-display); font-size: clamp(300px, 40vw, 600px); line-height: 1;
+  color: rgba(250,250,247,0.022); pointer-events: none; z-index: 0;
+}
+.events__inner { position: relative; z-index: 1; max-width: var(--container-max); margin: 0 auto; padding: 0 var(--container-pad); }
+.events__header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: var(--sp-16); flex-wrap: wrap; gap: var(--sp-8); }
+.events__overline { font-family: var(--font-body); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gp-gold); margin-bottom: var(--sp-4); display: block; }
+.events__title { font-family: var(--font-display); font-size: var(--text-h1); font-weight: 300; font-style: italic; letter-spacing: -0.018em; color: var(--gp-cream); line-height: 1.1; max-width: 480px; }
+.events__sub { font-family: var(--font-display); font-size: clamp(0.85rem, 1.2vw, 1rem); font-style: italic; font-weight: 300; color: rgba(250,250,247,0.42); max-width: 32ch; line-height: 1.7; text-align: right; }
+.events__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2vw, 24px); }
+.event-card { position: relative; aspect-ratio: 3/4; border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; opacity: 0; transform: translateY(40px); }
+.event-card__bg { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.06); transition: transform 700ms var(--ease-out-premium); z-index: 0; }
+.event-card:nth-child(1) .event-card__bg { background-image: url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=75'); }
+.event-card:nth-child(2) .event-card__bg { background-image: url('https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=800&q=75'); background-position: center 30%; }
+.event-card:nth-child(3) .event-card__bg { background-image: url('https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=800&q=75'); }
+.event-card__overlay { position: absolute; inset: 0; z-index: 1; background: linear-gradient(to bottom, transparent 0%, transparent 40%, rgba(9,21,14,0.65) 70%, rgba(9,21,14,0.88) 100%); transition: background 500ms var(--ease-out-premium); }
+.event-card__content { position: absolute; bottom: 0; left: 0; right: 0; z-index: 2; padding: var(--sp-8); transform: translateY(8px); transition: transform 400ms var(--ease-out-premium); }
+.event-card__overline { font-family: var(--font-body); font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gp-gold); margin-bottom: var(--sp-2); opacity: 0.9; }
+.event-card__title { font-family: var(--font-display); font-size: clamp(1.3rem, 2vw, 1.8rem); font-weight: 300; font-style: italic; color: var(--gp-cream); line-height: 1.15; letter-spacing: -0.01em; margin-bottom: var(--sp-3); }
+.event-card__desc { font-family: var(--font-body); font-size: 13px; font-weight: 300; color: rgba(250,250,247,0.62); line-height: 1.6; max-width: 36ch; overflow: hidden; max-height: 0; opacity: 0; transition: max-height 400ms var(--ease-out-premium), opacity 300ms var(--ease-out-premium); }
+.event-card__cta { display: inline-flex; align-items: center; gap: var(--sp-2); font-family: var(--font-body); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gp-gold); text-decoration: none; margin-top: var(--sp-4); opacity: 0; transform: translateX(-8px); transition: opacity 300ms var(--ease-out-premium), transform 300ms var(--ease-out-premium); }
+.event-card__cta-arrow { transition: transform 250ms var(--ease-out-premium); }
+.event-card__cta:hover .event-card__cta-arrow { transform: translateX(4px); }
+.event-card:hover .event-card__bg { transform: scale(1.0); }
+.event-card:hover .event-card__overlay { background: linear-gradient(to bottom, transparent 0%, rgba(9,21,14,0.2) 35%, rgba(9,21,14,0.6) 65%, rgba(9,21,14,0.85) 100%); }
+.event-card:hover .event-card__content { transform: translateY(0); }
+.event-card:hover .event-card__desc { max-height: 80px; opacity: 1; }
+.event-card:hover .event-card__cta { opacity: 1; transform: translateX(0); }
+.event-card__date-tag { position: absolute; top: var(--sp-4); right: var(--sp-4); z-index: 3; background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.3); border-radius: 4px; padding: 4px 10px; backdrop-filter: blur(6px); font-family: var(--font-body); font-size: 10px; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gp-gold); }
+@media (max-width: 900px) { .events__grid { grid-template-columns: repeat(3, 80vw); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: var(--sp-4); margin: 0 calc(-1 * var(--container-pad)); padding-left: var(--container-pad); padding-right: var(--container-pad); } .events__grid::-webkit-scrollbar { display: none; } .event-card { scroll-snap-align: start; } .events__sub { text-align: left; } }
+.gallery { background: var(--gp-cream); padding: var(--section-pad-v) 0; overflow: hidden; }
+.gallery__inner { max-width: var(--container-max); margin: 0 auto; padding: 0 var(--container-pad); }
+.gallery__header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--sp-12); flex-wrap: wrap; gap: var(--sp-4); }
+.gallery__title { font-family: var(--font-display); font-size: var(--text-h2); font-weight: 300; font-style: italic; letter-spacing: -0.015em; color: var(--gp-ink); }
+.gallery__ig-link { font-family: var(--font-body); font-size: var(--text-small); font-weight: 300; color: rgba(26,26,24,0.4); letter-spacing: 0.06em; text-decoration: none; display: flex; align-items: center; gap: var(--sp-2); transition: color 250ms var(--ease-out-premium); }
+.gallery__ig-link:hover { color: var(--gp-gold); }
+.gallery__grid { display: grid; grid-template-columns: 60fr 40fr; grid-template-rows: auto auto auto; gap: clamp(8px, 1.2vw, 16px); }
+.gallery-item--landscape { aspect-ratio: 16/9; border-radius: var(--radius-md); }
+.gallery-item--portrait { aspect-ratio: 3/4; border-radius: var(--radius-lg); }
+.gallery-item--circle { aspect-ratio: 1/1; border-radius: 50%; }
+.gi-1 { grid-column: 1; grid-row: 1; }
+.gi-2 { grid-column: 2; grid-row: 1 / 3; }
+.gi-3 { grid-column: 1; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.2vw, 16px); }
+.gi-4 { grid-column: 1; grid-row: 3; }
+.gi-5 { grid-column: 2; grid-row: 3; }
+.gallery-item { position: relative; overflow: hidden; background: var(--gp-stone); cursor: pointer; }
+.gallery-item__img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.0); transition: transform 500ms var(--ease-out-premium); display: block; }
+.gallery-item:hover .gallery-item__img { transform: scale(1.04); }
+.gallery-item__caption { position: absolute; inset: 0; background: rgba(9,21,14,0); display: flex; align-items: flex-end; padding: var(--sp-4); transition: background 300ms var(--ease-out-premium); }
+.gallery-item__caption-text { font-family: var(--font-body); font-size: 11px; font-weight: 300; letter-spacing: 0.08em; color: rgba(250,250,247,0); transition: color 300ms var(--ease-out-premium); text-transform: uppercase; }
+.gallery-item:hover .gallery-item__caption { background: rgba(9,21,14,0.3); }
+.gallery-item:hover .gallery-item__caption-text{ color: rgba(250,250,247,0.7); }
+.gi-placeholder-1 { background: linear-gradient(135deg, #2a1a0a, #8b5e3c); }
+.gi-placeholder-2 { background: linear-gradient(160deg, #1a3528, #3d7055); }
+.gi-placeholder-3 { background: linear-gradient(135deg, #1a0a2a, #4a2d6b); }
+.gi-placeholder-4 { background: linear-gradient(135deg, #2a1a10, #6b4020); }
+.gi-placeholder-5 { background: linear-gradient(135deg, #0a1a2a, #2d5a7a); }
+.gi-placeholder-6 { background: linear-gradient(135deg, #1a2a0a, #4a7a20); }
+.gi-placeholder-7 { background: linear-gradient(135deg, #2a0a0a, #7a2020); }
+.gallery-item--video .gallery-item__img { display: none; }
+.gallery-item--video video { width: 100%; height: 100%; object-fit: cover; transform: scale(1.0); transition: transform 500ms var(--ease-out-premium); }
+.gallery-item--video:hover video { transform: scale(1.04); }
+@media (max-width: 768px) {
+  .gallery__grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .gi-1 { grid-column: 1 / -1; grid-row: 1; }
+  .gi-2 { grid-column: 1; grid-row: 2; }
+  .gi-3 { grid-column: 2; grid-row: 2; display: block; }
+  .gi-3 .gallery-item--circle:last-child { display: none; }
+  .gi-4 { grid-column: 1; grid-row: 3; }
+  .gi-5 { grid-column: 2; grid-row: 3; }
+}
+
+.cta-band { background: var(--gp-stone); padding: var(--section-pad-v) var(--container-pad); text-align: center; position: relative; overflow: hidden; }
+.cta-band__inner { position: relative; z-index: 1; }
+.cta-band__overline { font-family: var(--font-body); font-size: var(--text-label); font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gp-gold); margin-bottom: var(--sp-6); display: block; }
+.cta-band__headline { font-family: var(--font-display); font-size: var(--text-h1); font-weight: 300; font-style: italic; letter-spacing: -0.018em; color: var(--gp-ink); line-height: 1.1; margin-bottom: var(--sp-12); max-width: 700px; margin-left: auto; margin-right: auto; }
+.cta-band__headline em { color: var(--gp-gold); font-style: normal; }
+.cta-band__actions { display: flex; align-items: center; justify-content: center; gap: var(--sp-8); flex-wrap: wrap; }
+.btn-primary { display: inline-flex; align-items: center; gap: var(--sp-3); font-family: var(--font-body); font-size: var(--text-small); font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gp-ink); text-decoration: none; border: 1px solid var(--gp-ink); padding: var(--sp-4) var(--sp-8); position: relative; overflow: hidden; transition: color 300ms var(--ease-out-premium); }
+.btn-primary::before { content: ''; position: absolute; inset: 0; background: var(--gp-ink); transform: translateY(101%); transition: transform 350ms var(--ease-out-premium); }
+.btn-primary:hover { color: var(--gp-cream); }
+.btn-primary:hover::before { transform: translateY(0); }
+.btn-primary span { position: relative; z-index: 1; }
+.btn-ghost { font-family: var(--font-body); font-size: var(--text-small); font-weight: 400; letter-spacing: 0.08em; color: rgba(26,26,24,0.5); text-decoration: none; position: relative; padding-bottom: 2px; transition: color 250ms var(--ease-out-premium); }
+.btn-ghost::after { content: ''; position: absolute; bottom: 0; left: 0; width: 0; height: 1px; background: var(--gp-gold); transition: width 300ms var(--ease-out-premium); }
+.btn-ghost:hover { color: var(--gp-ink); }
+.btn-ghost:hover::after { width: 100%; }
+
+
+footer { background: var(--gp-green); }
+.footer-top { background: var(--gp-green); padding: var(--sp-16) var(--container-pad); text-align: center; border-bottom: 1px solid rgba(250,250,247,0.06); }
+.footer-logo { display: inline-block; margin-bottom: var(--sp-4); }
+.footer-logo svg { width: clamp(140px, 18vw, 200px); height: auto; }
+.footer-tagline { font-family: var(--font-display); font-style: italic; font-weight: 300; font-size: clamp(0.9rem, 1.4vw, 1.1rem); color: rgba(250,250,247,0.45); letter-spacing: 0.04em; }
+.footer-mid { background: var(--gp-green-mid); padding: var(--sp-16) var(--container-pad); }
+.footer-mid__inner { max-width: var(--container-max); margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--sp-12); }
+.footer-nav__heading { font-family: var(--font-body); font-size: 10px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gp-gold); margin-bottom: var(--sp-6); display: block; }
+.footer-nav__list { list-style: none; display: flex; flex-direction: column; gap: var(--sp-3); }
+.footer-nav__list a { font-family: var(--font-body); font-size: 14px; font-weight: 300; color: rgba(250,250,247,0.6); text-decoration: none; letter-spacing: 0.04em; position: relative; display: inline-block; transition: color 250ms var(--ease-out-premium); }
+.footer-nav__list a::after { content: ''; position: absolute; bottom: -1px; left: 0; width: 0; height: 1px; background: var(--gp-gold); transition: width 300ms var(--ease-out-premium); }
+.footer-nav__list a:hover { color: var(--gp-cream); }
+.footer-nav__list a:hover::after { width: 100%; }
+.footer-contact__address { font-family: var(--font-body); font-size: 13px; font-weight: 300; color: rgba(250,250,247,0.45); line-height: 1.9; letter-spacing: 0.04em; margin-bottom: var(--sp-6); font-style: normal; }
+.footer-contact__phone { display: block; font-family: var(--font-display); font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 300; font-style: italic; color: var(--gp-cream); text-decoration: none; letter-spacing: 0.01em; margin-bottom: var(--sp-6); transition: color 250ms var(--ease-out-premium); }
+.footer-contact__phone:hover { color: var(--gp-gold); }
+.footer-reserve { display: inline-block; font-family: var(--font-body); font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gp-gold); text-decoration: none; border: 1px solid rgba(201,168,76,0.4); padding: var(--sp-3) var(--sp-6); transition: background 250ms var(--ease-out-premium), border-color 250ms var(--ease-out-premium), color 250ms var(--ease-out-premium); }
+.footer-reserve:hover { background: var(--gp-gold); border-color: var(--gp-gold); color: var(--gp-green); }
+.footer-social__ig { font-family: var(--font-body); font-size: 13px; font-weight: 300; color: rgba(250,250,247,0.45); letter-spacing: 0.04em; margin-bottom: var(--sp-4); display: block; }
+.footer-social__handle { font-family: var(--font-display); font-size: 1.1rem; font-style: italic; font-weight: 300; color: rgba(250,250,247,0.7); text-decoration: none; display: block; margin-bottom: var(--sp-6); transition: color 250ms var(--ease-out-premium); }
+.footer-social__handle:hover { color: var(--gp-gold); }
+.footer-social__preview { width: 80px; height: 80px; border-radius: var(--radius-sm); background: linear-gradient(135deg, #2a1a0a, #8b5e3c); border: 1px solid rgba(250,250,247,0.08); position: relative; overflow: hidden; display: block; }
+.footer-social__preview::after { content: '↗️'; position: absolute; bottom: 6px; right: 8px; font-size: 14px; color: rgba(250,250,247,0.4); }
+@media (max-width: 768px) { .footer-mid__inner { grid-template-columns: 1fr; gap: var(--sp-12); } .footer-contact { text-align: left; } }
+.footer-bottom { background: var(--gp-green-deep); padding: var(--sp-6) var(--container-pad); }
+.footer-bottom__inner { max-width: var(--container-max); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-4); }
+.footer-bottom__copy { font-family: var(--font-body); font-size: 12px; font-weight: 300; color: rgba(250,250,247,0.25); letter-spacing: 0.06em; }
+.footer-bottom__hours { font-family: var(--font-body); font-size: 12px; font-weight: 300; color: rgba(250,250,247,0.2); letter-spacing: 0.04em; }
+.footer-bottom__hours span { display: inline-block; width: 3px; height: 3px; background: var(--gp-gold); border-radius: 50%; vertical-align: middle; margin: 0 var(--sp-2); opacity: 0.5; }
+.scroll-progress { position: fixed; top: 0; left: 0; width: 0%; height: 2px; background: linear-gradient(to right, var(--gp-green), var(--gp-gold)); z-index: 9999; transition: width 50ms linear; }
+
+
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     INTRO LOADING OVERLAY
+     ============================================================ -->
+<div id="gp-intro" aria-hidden="true">
+
+  <!-- Frame 1 — Tropical river scene (warm coastal India)
+       FIX §1a: replaced Swiss Alps with warm tropical river.
+       Photo div replaces ::before pseudo — GSAP can animate directly.
+       FIX §5c: scale animation now fully GSAP-controlled.             -->
+  <div class="intro-frame intro-frame--river" id="frame-1">
+    <div class="frame-photo" id="frame-1-photo"></div>
+    <div class="frame-overlay"></div>
+  </div>
+
+  <!-- Frame 2 — Coastal South Indian seafood
+       FIX §5c: SVG decorative ellipses completely removed.            -->
+  <div class="intro-frame intro-frame--dish" id="frame-2">
+    <div class="frame-photo" id="frame-2-photo"></div>
+    <div class="frame-overlay"></div>
+  </div>
+
+  <!-- Frame 3 — Logo reveal on cream
+       FIX §3b: PARK letter-spacing corrected to 5 (was 9 = 0.45em)
+       FIX §3c: intro-tagline-small is now roman uppercase, not italic  -->
+  <div class="intro-frame intro-frame--logo" id="frame-3">
+    <div class="intro-logo-mark">
+      <svg width="280" height="80" viewBox="0 0 280 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text
+          x="0" y="54"
+          font-family="'Cormorant Garamond', Georgia, serif"
+          font-size="56"
+          font-weight="300"
+          font-style="italic"
+          fill="#1A1A18"
+          letter-spacing="-1.5">GREEN</text>
+        <text
+          x="3" y="76"
+          font-family="'Cormorant Garamond', Georgia, serif"
+          font-size="20"
+          font-weight="400"
+          fill="#C9A84C"
+          letter-spacing="5">PARK</text>
+        <!-- FIX §3b: was letter-spacing="9" (0.45em = broken).
+             Now letter-spacing="5" (0.25em = considered tracking) -->
+      </svg>
+    </div>
+    <!-- FIX §3c: roman (not italic) uppercase — legible at small size -->
+    <div class="intro-tagline-small">Honnavar · Karnataka</div>
+  </div>
+
+  <!-- Counter: starts hidden, GSAP-controlled color per frame context
+       FIX §5d: mix-blend-mode: difference removed                     -->
+  <div class="intro-counter" id="intro-counter">01 / 03</div>
+
+  <!-- FIX §10 — Skip button with sessionStorage logic in JS -->
+  <button id="intro-skip" aria-label="Skip intro">Skip →</button>
+
+</div>
+<!-- ============================================================
+     NAVBAR
+     ============================================================ -->
+<nav class="gp-navbar" id="gp-navbar" role="navigation" aria-label="Main navigation">
+  <ul class="nav-links" aria-label="Navigation left">
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#events">Events</a></li>
+  </ul>
+
+  <div class="nav-logo" aria-label="Green Park — Home">
+    <svg width="110" height="34" viewBox="0 0 110 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <text x="0" y="22"
+        font-family="'Cormorant Garamond', Georgia, serif"
+        font-size="22" font-weight="300" font-style="italic"
+        fill="#FAFAF7" letter-spacing="-0.5">GREEN</text>
+      <text x="1" y="33"
+        font-family="'Cormorant Garamond', Georgia, serif"
+        font-size="10" font-weight="400"
+        fill="#C9A84C" letter-spacing="4.5">PARK</text>
+    </svg>
+  </div>
+
+  <div class="nav-right">
+    <ul class="nav-links" aria-label="Navigation right">
+      <li><a href="#story">Our Story</a></li>
+    </ul>
+
+    <a href="#reserve" class="nav-cta" aria-label="Reserve a table">Reserve</a>
+  </div>
+
+  <button class="nav-hamburger" id="nav-hamburger"
+    aria-label="Open menu" aria-expanded="false">
+    <span></span>
+    <span></span>
+  </button>
+</nav>
+
+<!-- Mobile overlay -->
+<div class="nav-mobile-overlay" id="nav-mobile-overlay" aria-hidden="true">
+  <ul class="nav-mobile-links">
+    <li><a href="menu.html">Menu</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#story">Our Story</a></li>
+    <li><a href="#reserve">Reserve a Table</a></li>
+  </ul>
+  <div class="nav-mobile-footer">
+    <p>Green Park Restaurant<br>Honnavar, Karnataka 581334<br>+91 98XXX XXXXX</p>
+  </div>
+</div>
+
+
+<!-- ============================================================
+     HERO SECTION
+     ============================================================ -->
+<section class="hero" id="hero"
+  aria-label="Green Park — River-view dining in Honnavar">
+
+  <div class="hero__bg" id="hero-bg">
+    <div class="hero__bg-gradient"></div>
+  </div>
+
+  <div class="hero__vignette"></div>
+  <div class="hero__top-rule" id="hero-top-rule"></div>
+
+  <!-- River horizon SVG motif -->
+  <div class="hero__river-horizon" id="hero-river-horizon">
+    <svg viewBox="0 0 1440 40" fill="none" xmlns="http://www.w3.org/2000/svg"
+      preserveAspectRatio="none">
+      <path
+        d="M0 20 C120 12,240 28,360 20 C480 12,600 26,720 20 C840 14,960 27,1080 20 C1200 13,1320 25,1440 20"
+        stroke="rgba(201,168,76,0.22)" stroke-width="1" fill="none" stroke-linecap="round"/>
+      <path
+        d="M0 26 C150 18,280 32,420 24 C560 16,680 30,820 23 C960 16,1100 29,1240 22 C1320 18,1400 24,1440 22"
+        stroke="rgba(201,168,76,0.1)" stroke-width="0.8" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <!-- Botanicals -->
+  <div class="hero__botanical">
+    <svg class="botanical-left" viewBox="0 0 120 280" fill="none">
+      <path d="M60 270 C60 220,55 180,50 140 C45 100,35 70,40 30"
+        stroke="rgba(250,250,247,0.13)" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M50 200 C30 185,15 170,8 150"
+        stroke="rgba(250,250,247,0.09)" stroke-width="1" stroke-linecap="round"/>
+      <path d="M52 160 C35 148,22 138,18 118"
+        stroke="rgba(250,250,247,0.09)" stroke-width="1" stroke-linecap="round"/>
+      <path d="M48 230 C68 218,80 205,85 188"
+        stroke="rgba(250,250,247,0.07)" stroke-width="1" stroke-linecap="round"/>
+      <path d="M54 120 C38 110,28 96,25 78"
+        stroke="rgba(250,250,247,0.09)" stroke-width="1" stroke-linecap="round"/>
+      <path d="M51 80 C62 68,70 55,68 38"
+        stroke="rgba(250,250,247,0.07)" stroke-width="1" stroke-linecap="round"/>
+      <ellipse cx="7" cy="148" rx="7" ry="14" transform="rotate(-25 7 148)"
+        fill="rgba(250,250,247,0.045)" stroke="rgba(250,250,247,0.08)" stroke-width="0.8"/>
+      <ellipse cx="17" cy="116" rx="6" ry="12" transform="rotate(-30 17 116)"
+        fill="rgba(250,250,247,0.035)" stroke="rgba(250,250,247,0.07)" stroke-width="0.8"/>
+      <ellipse cx="86" cy="186" rx="6" ry="13" transform="rotate(20 86 186)"
+        fill="rgba(250,250,247,0.035)" stroke="rgba(250,250,247,0.07)" stroke-width="0.8"/>
+    </svg>
+
+    <svg class="botanical-right" viewBox="0 0 120 260" fill="none">
+      <path d="M60 10 C62 55,65 95,68 135 C71 175,78 210,72 250"
+        stroke="rgba(250,250,247,0.13)" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M65 60 C82 50,98 55,108 65"
+        stroke="rgba(250,250,247,0.09)" stroke-width="1" stroke-linecap="round"/>
+      <path d="M66 100 C80 88,95 90,105 98"
+        stroke="rgba(250,250,247,0.09)" stroke-width="1" stroke-linecap="round"/>
+      <path d="M67 145 C52 135,40 128,32 115"
+        stroke="rgba(250,250,247,0.08)" stroke-width="1" stroke-linecap="round"/>
+      <ellipse cx="109" cy="66" rx="7" ry="14" transform="rotate(25 109 66)"
+        fill="rgba(250,250,247,0.045)" stroke="rgba(250,250,247,0.08)" stroke-width="0.8"/>
+      <ellipse cx="106" cy="99" rx="6" ry="13" transform="rotate(22 106 99)"
+        fill="rgba(250,250,247,0.035)" stroke="rgba(250,250,247,0.07)" stroke-width="0.8"/>
+      <ellipse cx="30" cy="113" rx="6" ry="12" transform="rotate(-20 30 113)"
+        fill="rgba(250,250,247,0.035)" stroke="rgba(250,250,247,0.07)" stroke-width="0.8"/>
+    </svg>
+  </div>
+
+  <!-- Geographic coordinates
+       FIX §2a: moved from top-right to vertical-center-right -->
+  <div class="hero__coords" id="hero-coords" aria-hidden="true">
+    <span>14°16′N</span>
+    <span>74°26′E</span>
+  </div>
+
+  <!-- Hero Content -->
+  <div class="hero__content" id="hero-content">
+
+    <div class="hero__label" id="hero-label">
+      River-view dining · Honnavar
+    </div>
+
+    <!-- FIX §3a: word-spacing removed from CSS. &nbsp; is sole spacing mechanism. -->
+    <h1 class="hero__headline" id="hero-headline"
+      aria-label="Where the river meets the table">
+      <span class="word"><span class="word-inner">Where</span></span>
+      <span class="word"><span class="word-inner">&nbsp;the</span></span>
+      <span class="word word--accent"><span class="word-inner">&nbsp;river</span></span>
+      <br aria-hidden="true">
+      <span class="word"><span class="word-inner">meets</span></span>
+      <span class="word"><span class="word-inner">&nbsp;the</span></span>
+      <span class="word"><span class="word-inner">&nbsp;table.</span></span>
+    </h1>
+
+    <!-- FIX §4b: rule width animated to 15% (proportional) in JS -->
+    <div class="hero__rule" id="hero-rule"></div>
+
+    <!-- Tagline: max-width now 52ch -->
+    <p class="hero__tagline" id="hero-tagline">
+      Coastal cuisine. Celebrated moments. Unforgettable evenings.
+    </p>
+
+    <!-- CTAs -->
+    <div class="hero__cta-group" id="hero-ctas">
+
+      <!-- FIX §9a: icon removed, 3-element hierarchy: name / divider / subtitle -->
+      <a href="#reserve" class="cta-primary"
+        aria-label="Reserve your table at Green Park">
+        <div class="cta-primary__ring">
+          <svg viewBox="0 0 136 136" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <path id="circle-path"
+                d="M 68,68 m -50,0 a 50,50 0 1,1 100,0 a 50,50 0 1,1 -100,0"/>
+            </defs>
+            <circle cx="68" cy="68" r="54" stroke="rgba(201,168,76,0.3)" stroke-width="1"/>
+            <circle cx="68" cy="68" r="50" stroke="rgba(201,168,76,0.15)" stroke-width="0.5"/>
+            <text font-family="'DM Sans',sans-serif" font-size="10" font-weight="400"
+              fill="rgba(250,250,247,0.7)" letter-spacing="4.2">
+              <textPath href="#circle-path" startOffset="0%">
+                RESERVE · YOUR · TABLE · GREEN PARK ·&nbsp;
+              </textPath>
+            </text>
+          </svg>
+        </div>
+        <div class="cta-primary__center">
+          <span class="cta-primary__name">Reserve</span>
+          <div class="cta-primary__divider"></div>
+          <span class="cta-primary__subtitle">Your Table</span>
+        </div>
+      </a>
+
+      <a href="menu.html" class="cta-secondary" aria-label="Explore the menu">
+        Explore the menu
+        <span class="cta-secondary__arrow" aria-hidden="true">→</span>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div class="hero__scroll" id="hero-scroll" aria-hidden="true">
+    <span class="hero__scroll-text">Scroll</span>
+    <div class="hero__scroll-line"></div>
+  </div>
+
+  <!-- Location badge — FIX §2b: bottom raised to --sp-12 -->
+  <div class="hero__location" id="hero-location" aria-hidden="true">
+    <div class="hero__location-dot"></div>
+    <span class="hero__location-text">Honnavar, Karnataka</span>
+  </div>
+
+</section>
+
+
+<!-- ============================================================
+     MOTION SYSTEM v3 — ALL v2 AUDIT FIXES APPLIED
+     ============================================================ -->
+
+<!-- MODULES 3-10 -->
+<div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+<section class="statement" id="statement" aria-label="Brand declaration">
+  <div class="statement__bg-numeral" aria-hidden="true">01</div>
+  <div class="statement__rule-top"    id="stmt-rule-top" aria-hidden="true"></div>
+  <div class="statement__rule-bottom" id="stmt-rule-bot" aria-hidden="true"></div>
+  <span class="statement__side-label statement__side-label--left" aria-hidden="true">Est. Honnavar</span>
+  <span class="statement__side-label statement__side-label--right" aria-hidden="true">Coastal Karnataka</span>
+  <div class="statement__inner">
+    <span class="statement__sublabel">The Green Park Experience</span>
+    <h2 class="statement__text" id="statement-text" aria-label="The finest table in coastal Karnataka">
+      <span class="split-word"><span class="split-word-inner">The</span></span>
+      <span class="split-word"><span class="split-word-inner">&nbsp;finest</span></span>
+      <span class="split-word"><span class="split-word-inner">&nbsp;table&nbsp;</span></span>
+      <br aria-hidden="true">
+      <span class="split-word"><span class="split-word-inner">in&nbsp;</span></span>
+      <span class="split-word statement__accent"><span class="split-word-inner">coastal</span></span>
+      <span class="split-word"><span class="split-word-inner">&nbsp;Karnataka.</span></span>
+    </h2>
+    <p class="statement__sub">Fire. Flavour. Festivity. — every evening, on the banks of the Sharavathi.</p>
+  </div>
+</section>
+
+<section class="carousel-section" id="dishes" aria-label="Signature dishes">
+  <div class="carousel-section__header">
+    <div class="carousel-section__header-left sr">
+      <span class="gp-overline">Signature</span>
+      <h2 class="carousel-section__title">What the coast<br>offers us today</h2>
+    </div>
+    <div class="carousel-nav" role="group" aria-label="Carousel navigation">
+      <button class="carousel-nav__btn" id="carousel-prev" aria-label="Previous dish">
+        <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="#1A1A18" stroke-width="1.5" stroke-linecap="round"><line x1="17" y1="7" x2="1" y2="7"/><polyline points="7,1 1,7 7,13"/><circle cx="17" cy="7" r="2" fill="#C9A84C" stroke="none"/></svg>
+      </button>
+      <div class="carousel-nav__count" id="carousel-count" aria-live="polite" aria-atomic="true">01 / 05</div>
+      <button class="carousel-nav__btn" id="carousel-next" aria-label="Next dish">
+        <svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="#1A1A18" stroke-width="1.5" stroke-linecap="round"><line x1="1" y1="7" x2="17" y2="7"/><polyline points="11,1 17,7 11,13"/><circle cx="1" cy="7" r="2" fill="#C9A84C" stroke="none"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="carousel-track-wrap">
+    <div class="carousel-track" id="carousel-track" role="region" aria-label="Dish carousel">
+      <article class="dish-slide" aria-label="Fish Thali">
+        <div class="dish-slide__img-wrap"><div class="dish-slide__curtain" id="curtain-1"></div><img class="dish-slide__img" src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=900&q=80" alt="Fish Thali — Green Park signature dish" loading="lazy"><span class="dish-slide__number">01</span><span class="dish-slide__tag">Main Course</span></div>
+        <div class="dish-slide__meta"><h3 class="dish-slide__name">Fish Thali</h3><span class="dish-slide__dot" aria-hidden="true"></span></div>
+        <p class="dish-slide__desc">The full coastal experience on one plate. Freshly caught fish, prepared with the day's catch, served with rice, rasam, and three house chutneys.</p>
+      </article>
+      <article class="dish-slide" aria-label="Prawns Pulav">
+        <div class="dish-slide__img-wrap"><div class="dish-slide__curtain" id="curtain-2"></div><img class="dish-slide__img" src="https://images.unsplash.com/photo-1512058564366-18510be2db19?w=900&q=80" alt="Prawns Pulav" loading="lazy"><span class="dish-slide__number">02</span><span class="dish-slide__tag">Rice</span></div>
+        <div class="dish-slide__meta"><h3 class="dish-slide__name">Prawns Pulav</h3><span class="dish-slide__dot" aria-hidden="true"></span></div>
+        <p class="dish-slide__desc">River prawns slow-cooked with whole spices, saffron-tinted basmati, finished with crispy shallots and mint from our kitchen garden.</p>
+      </article>
+      <article class="dish-slide" aria-label="Dum Biryani">
+        <div class="dish-slide__img-wrap"><div class="dish-slide__curtain" id="curtain-3"></div><img class="dish-slide__img" src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=900&q=80" alt="Dum Biryani" loading="lazy"><span class="dish-slide__number">03</span><span class="dish-slide__tag">Specialty</span></div>
+        <div class="dish-slide__meta"><h3 class="dish-slide__name">Dum Biryani</h3><span class="dish-slide__dot" aria-hidden="true"></span></div>
+        <p class="dish-slide__desc">Sealed with dough, slow-cooked over wood fire for three hours. Lifted tableside. The steam is the announcement.</p>
+      </article>
+      <article class="dish-slide" aria-label="Coastal Mocktail">
+        <div class="dish-slide__img-wrap"><div class="dish-slide__curtain" id="curtain-4"></div><img class="dish-slide__img" src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=900&q=80" alt="Coastal Mocktail" loading="lazy"><span class="dish-slide__number">04</span><span class="dish-slide__tag">Beverages</span></div>
+        <div class="dish-slide__meta"><h3 class="dish-slide__name">Coastal Mocktail</h3><span class="dish-slide__dot" aria-hidden="true"></span></div>
+        <p class="dish-slide__desc">House-pressed kokum, river mint, raw mango, chilled to the temperature of the evening breeze. Non-alcoholic. Unmissable.</p>
+      </article>
+      <article class="dish-slide" aria-label="Seasonal Special">
+        <div class="dish-slide__img-wrap"><div class="dish-slide__curtain" id="curtain-5"></div><img class="dish-slide__img" src="https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=900&q=80" alt="Seasonal Special" loading="lazy"><span class="dish-slide__number">05</span><span class="dish-slide__tag">Today's Special</span></div>
+        <div class="dish-slide__meta"><h3 class="dish-slide__name">Seasonal Special</h3><span class="dish-slide__dot" aria-hidden="true"></span></div>
+        <p class="dish-slide__desc">Whatever the estuary offers that morning. Ask your server. It will be the best thing on the table.</p>
+      </article>
+    </div>
+    <div class="carousel-progress" aria-hidden="true"><div class="carousel-progress__fill" id="carousel-progress-fill"></div></div>
+  </div>
+</section>
+
+
+<section class="panels" id="experience" aria-label="Dine and Celebrate">
+  <div class="panels__divider" aria-hidden="true"></div>
+  <div class="panel panel--dine" id="panel-dine" role="group" aria-label="Dine at Green Park">
+    <div class="panel__bg"></div><div class="panel__overlay"></div>
+    <div class="panel__oval" aria-hidden="true"><img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&q=75" alt="" loading="lazy"></div>
+    <div class="panel__parallax-obj" id="parallax-dine" aria-hidden="true"></div>
+    <div class="panel__content">
+      <div class="panel__label">Dine</div>
+      <div class="panel__sub">
+        <p class="panel__sub-desc">Coastal cuisine. Daily specials.<br>Unlimited seafood nights.</p>
+        <a href="menu.html" class="panel__sub-cta">View Menu <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="5" x2="12" y2="5"/><polyline points="8,1 12,5 8,9"/></svg></a>
+      </div>
+    </div>
+  </div>
+  <div class="panel panel--celebrate" id="panel-celebrate" role="group" aria-label="Celebrate at Green Park">
+    <div class="panel__bg"></div><div class="panel__overlay"></div>
+    <div class="panel__oval" aria-hidden="true"><img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=400&q=75" alt="" loading="lazy"></div>
+    <div class="panel__parallax-obj" id="parallax-celebrate" aria-hidden="true"></div>
+    <div class="panel__content">
+      <div class="panel__label">Celebrate</div>
+      <div class="panel__sub">
+        <p class="panel__sub-desc">Private events. Live entertainment.<br>Unforgettable evenings.</p>
+        <a href="#events" class="panel__sub-cta">Book an Event <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="5" x2="12" y2="5"/><polyline points="8,1 12,5 8,9"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="story" id="story" aria-label="Our Story">
+  <div class="story__inner">
+    <div class="story__photo-wrap sr"><div class="story__curtain"></div><img class="story__photo" src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=900&q=80" alt="River Sharavathi at dusk" loading="lazy"><span class="story__photo-label">Sharavathi Estuary</span></div>
+    <div class="story__text sr" style="transition-delay:0.2s">
+      <div class="story__eyebrow"><span class="story__eyebrow-line"></span><span class="gp-overline">Identity</span></div>
+      <h2 class="story__heading">Rooted in the <em>river</em>,<br>looking at the sea.</h2>
+      <p class="story__body">Green Park began as a simple dining room where travelers along NH-66 could stop for a meal. Today, it stands as the culinary landmark of Honnavar.</p>
+      <p class="story__body">The secret isn't complicated. We buy from the boats that dock five minutes away. We use the spices grown in the hills behind us. We cook the way our grandmothers cooked.</p>
+      <div class="story__quote"><p>"The estuary is a mixing of waters. Our kitchen is a mixing of traditions. Both are uniquely Honnavar."</p></div>
+      <p class="story__body">We don't invent new cuisines. We perfect the one that belongs to this coast.</p>
+      <div class="story__year"><strong>1994</strong> <span>Founding Year</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="events" id="events" aria-label="Private Events">
+  <div class="events__inner">
+    <div class="events__header">
+      <div class="sr">
+        <span class="events__overline">Venues</span>
+        <h2 class="events__title">Spaces for the<br>extraordinary</h2>
+      </div>
+      <p class="events__sub sr" style="transition-delay:0.2s">From intimate family gatherings to grand waterfront celebrations, Green Park offers three distinct venues.</p>
+    </div>
+    <div class="events__grid">
+      <article class="event-card" aria-label="The River Deck">
+        <div class="event-card__bg"></div><div class="event-card__overlay"></div>
+        <div class="event-card__date-tag">Up to 40 Guests</div>
+        <div class="event-card__content">
+          <span class="event-card__overline">Al Fresco</span>
+          <h3 class="event-card__title">The River Deck</h3>
+          <p class="event-card__desc">Open entirely to the estuary breeze. Perfect for intimate sundowners and milestone dinners under the stars.</p>
+          <a href="#inquire" class="event-card__cta">Inquire <svg class="event-card__cta-arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="5" x2="12" y2="5"/><polyline points="8,1 12,5 8,9"/></svg></a>
+        </div>
+      </article>
+      <article class="event-card" aria-label="The Grand Hall">
+        <div class="event-card__bg"></div><div class="event-card__overlay"></div>
+        <div class="event-card__date-tag">Up to 150 Guests</div>
+        <div class="event-card__content">
+          <span class="event-card__overline">Indoor</span>
+          <h3 class="event-card__title">The Grand Hall</h3>
+          <p class="event-card__desc">Air-conditioned luxury with floor-to-ceiling glass overlooking the water. Designed for weddings and corporate galas.</p>
+          <a href="#inquire" class="event-card__cta">Inquire <svg class="event-card__cta-arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="5" x2="12" y2="5"/><polyline points="8,1 12,5 8,9"/></svg></a>
+        </div>
+      </article>
+      <article class="event-card" aria-label="The Boardroom">
+        <div class="event-card__bg"></div><div class="event-card__overlay"></div>
+        <div class="event-card__date-tag">Up to 15 Guests</div>
+        <div class="event-card__content">
+          <span class="event-card__overline">Private</span>
+          <h3 class="event-card__title">The Boardroom</h3>
+          <p class="event-card__desc">Complete privacy with dedicated service, A/V equipment, and a custom tasting menu for exclusive meetings.</p>
+          <a href="#inquire" class="event-card__cta">Inquire <svg class="event-card__cta-arrow" width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="5" x2="12" y2="5"/><polyline points="8,1 12,5 8,9"/></svg></a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="gallery" id="gallery" aria-label="Photo Gallery">
+  <div class="gallery__inner">
+    <div class="gallery__header sr">
+      <h2 class="gallery__title">Scenes from the park</h2>
+      <a href="https://instagram.com/greenpark.honnavar" class="gallery__ig-link" target="_blank" rel="noopener noreferrer">Follow @greenpark.honnavar <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="5" x2="12" y2="5"/><polyline points="8,1 12,5 8,9"/></svg></a>
+    </div>
+    <div class="gallery__grid sr" style="transition-delay:0.2s">
+      <div class="gallery-item gallery-item--landscape gi-1"><img class="gallery-item__img" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=75" alt="Restaurant interior evening"><div class="gallery-item__caption"><span class="gallery-item__caption-text">Dining Room</span></div></div>
+      <div class="gallery-item gallery-item--portrait gi-2"><img class="gallery-item__img" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&q=75" alt="Chef preparing dish"><div class="gallery-item__caption"><span class="gallery-item__caption-text">The Kitchen</span></div></div>
+      <div class="gi-3 sr" style="transition-delay:0.3s">
+        <div class="gallery-item gallery-item--circle"><img class="gallery-item__img" src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&q=70" alt="Beverage"><div class="gallery-item__caption"><span class="gallery-item__caption-text">Details</span></div></div>
+        <div class="gallery-item gallery-item--circle"><img class="gallery-item__img" src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400&q=70" alt="Biryani"><div class="gallery-item__caption"><span class="gallery-item__caption-text">Details</span></div></div>
+      </div>
+      <div class="gallery-item gallery-item--portrait gi-4 sr" style="transition-delay:0.4s"><img class="gallery-item__img" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=75" alt="Plated dish"><div class="gallery-item__caption"><span class="gallery-item__caption-text">Coastal Plating</span></div></div>
+      <div class="gallery-item gallery-item--landscape gi-5 sr" style="transition-delay:0.5s"><img class="gallery-item__img" src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?w=800&q=75" alt="Evening ambiance"><div class="gallery-item__caption"><span class="gallery-item__caption-text">Evening Ambiance</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band" aria-label="Final call to action">
+  <div class="cta-band__inner">
+    <span class="cta-band__overline sr">Visit Us</span>
+    <h2 class="cta-band__headline sr" style="transition-delay:0.1s">Where the <em>river</em> meets the <em>table</em>.</h2>
+    <div class="cta-band__actions sr" style="transition-delay:0.2s">
+      <a href="tel:+919800000000" class="btn-primary" aria-label="Call to reserve">
+        <span>Reserve a Table</span>
+        <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="0" y1="5" x2="12" y2="5"/><polyline points="8,1 12,5 8,9"/></svg>
+      </a>
+      <a href="#events" class="btn-ghost">View Event Spaces</a>
+    </div>
+  </div>
+</section>
+
+
+
+<footer id="contact" aria-label="Footer">
+  <!-- Footer Top -->
+  <div class="footer-top sr">
+    <a href="#" class="footer-logo" aria-label="Back to top">
+      <svg width="200" height="60" viewBox="0 0 200 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <text x="0" y="40" font-family="'Cormorant Garamond', Georgia, serif" font-size="40" font-weight="300" font-style="italic" fill="#FAFAF7" letter-spacing="-1">GREEN</text>
+        <text x="2" y="56" font-family="'Cormorant Garamond', Georgia, serif" font-size="14" font-weight="400" fill="#C9A84C" letter-spacing="4">PARK</text>
+      </svg>
+    </a>
+    <p class="footer-tagline">Where the river meets the table.</p>
+  </div>
+  
+  <!-- Footer Mid -->
+  <div class="footer-mid">
+    <div class="footer-mid__inner">
+      <div class="footer-nav sr" style="transition-delay:0.1s">
+        <span class="footer-nav__heading">Explore</span>
+        <ul class="footer-nav__list">
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="#experience">Experience</a></li>
+          <li><a href="#story">Our Story</a></li>
+          <li><a href="#events">Private Events</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+        </ul>
+      </div>
+      <div class="footer-contact sr" style="transition-delay:0.2s">
+        <span class="footer-nav__heading">Visit</span>
+        <address class="footer-contact__address">
+          Green Park Restaurant<br>
+          Near Sharavathi Bridge, NH-66<br>
+          Honnavar, Karnataka 581334
+        </address>
+        <a href="tel:+919800000000" class="footer-contact__phone">+91 98XXX XXXXX</a>
+        <a href="#reserve" class="footer-reserve">Reserve Your Table</a>
+      </div>
+      <div class="footer-social sr" style="transition-delay:0.3s">
+        <span class="footer-nav__heading">Follow</span>
+        <span class="footer-social__ig">Join our story on Instagram</span>
+        <a href="https://instagram.com/greenpark.honnavar" class="footer-social__handle" target="_blank" rel="noopener noreferrer">@greenpark.honnavar</a>
+        <a href="https://instagram.com/greenpark.honnavar" class="footer-social__preview" target="_blank" rel="noopener noreferrer" aria-label="Green Park Instagram"></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Bottom -->
+  <div class="footer-bottom">
+    <div class="footer-bottom__inner">
+      <span class="footer-bottom__copy">&copy; 2026 Green Park Honnavar. All rights reserved.</span>
+      <div class="footer-bottom__hours">
+        Lunch: 12 PM – 3:30 PM
+        <span></span>
+        Dinner: 7 PM – 11 PM
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ----------------------------------------------------------
+     MOTION TOKENS
+     ---------------------------------------------------------- */
+  const EASING = {
+    OUT:   [0.16, 1, 0.3, 1],
+    INOUT: [0.65, 0, 0.35, 1],
+    IN:    [0.4,  0, 1,   1],
+  };
+
+  const DUR = {
+    FAST:      0.25,
+    BASE:      0.4,
+    MEDIUM:    0.7,
+    SLOW:      1.0,
+    CINEMATIC: 1.4,
+  };
+
+  const $ = (sel, ctx = document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+
+  /* ----------------------------------------------------------
+     FIX §10 — SESSION STORAGE SKIP LOGIC
+     If user has already seen the intro this session, run an
+     abbreviated 0.8s logo flash only.
+     ---------------------------------------------------------- */
+  const INTRO_KEY = 'gp_intro_seen';
+  const hasSeenIntro = sessionStorage.getItem(INTRO_KEY) === '1';
+
+  /* ----------------------------------------------------------
+     PHASE 1 — INTRO SEQUENCE v3
+
+     FIX §1a  — Frame 1 photo is warm tropical river (not Swiss Alps)
+     FIX §1b  — Overlay bg is --gp-green-deep (no blank cream flash)
+     FIX §5c  — Scale animation moved to GSAP; no CSS transition conflict
+     FIX §5d  — Counter: no mix-blend-mode. GSAP controls color per frame.
+     FIX §5e  — Counter exits before overlay. Clean intentional lifecycle.
+     FIX §6a  — coords + riverHorizon split into 2 explicit .to() calls
+     FIX §10  — Skip button: tl.progress(1) + sessionStorage flag
+     ---------------------------------------------------------- */
+  function runIntroSequence() {
+    const overlay      = $('#gp-intro');
+    const frame1       = $('#frame-1');
+    const frame2       = $('#frame-2');
+    const frame3       = $('#frame-3');
+    const photo1       = $('#frame-1-photo');
+    const photo2       = $('#frame-2-photo');
+    const logoMark     = $('.intro-logo-mark');
+    const taglineSmall = $('.intro-tagline-small');
+    const counter      = $('#intro-counter');
+    const skipBtn      = $('#intro-skip');
+
+    /* ─── ABBREVIATED INTRO: return visitors ─── */
+    if (hasSeenIntro) {
+      const quickTl = gsap.timeline({
+        onComplete: () => {
+          overlay.style.display = 'none';
+          runHeroSequence();
+        }
+      });
+      quickTl
+        .to(frame3, { opacity: 1, duration: 0.4, ease: 'power2.inOut' }, 0)
+        .to(logoMark, { opacity: 1, y: 0, duration: 0.6, ease: EASING.OUT }, 0.1)
+        .to(overlay, { opacity: 0, duration: 0.4, ease: 'power2.inOut' }, 0.7);
+      return quickTl;
+    }
+
+    /* ─── FULL INTRO: first visit this session ─── */
+    const tl = gsap.timeline({
+      onComplete: () => {
+        sessionStorage.setItem(INTRO_KEY, '1');
+        setTimeout(() => {
+          overlay.style.display = 'none';
+          overlay.setAttribute('aria-hidden', 'true');
+        }, 80);
+        runHeroSequence();
+      }
+    });
+
+    /* Skip button: fades in after 0.5s, jumps timeline on click */
+    tl.call(() => {
+      gsap.to(skipBtn, { opacity: 1, duration: 0.4, ease: 'power2.out' });
+      skipBtn.addEventListener('click', () => {
+        gsap.to(skipBtn, { opacity: 0, duration: 0.2 });
+        tl.progress(1);
+      }, { once: true });
+    }, null, 0.5);
+
+    /* Counter entrance — cream color for dark frames */
+    tl.to(counter, {
+      opacity: 0.45,
+      duration: 0.6,
+      ease: 'power2.out',
+    }, 0.1)
+
+    /* ─── Frame 1 in: power2.inOut — true dissolve ─── */
+    .to(frame1, { opacity: 1, duration: DUR.SLOW, ease: 'power2.inOut' }, 0)
+
+    /* FIX §5c — GSAP controls photo scale directly on the div element */
+    .fromTo(photo1,
+      { scale: 1.06 },
+      { scale: 1.0, duration: 1.8, ease: 'power1.out' },
+    0)
+
+    /* Frame 1 hold (1.2s) then exit */
+    .to(frame1, { opacity: 0, duration: 0.6, ease: 'power2.inOut' }, 1.2)
+    .call(() => { counter.textContent = '02 / 03'; }, null, 1.1)
+
+    /* ─── Frame 2 in ─── */
+    .to(frame2, { opacity: 1, duration: DUR.SLOW, ease: 'power2.inOut' }, 1.0)
+
+    /* FIX §5c — same GSAP scale control */
+    .fromTo(photo2,
+      { scale: 1.06 },
+      { scale: 1.0, duration: 1.8, ease: 'power1.out' },
+    1.0)
+
+    /* Frame 2 hold (1.2s) then exit */
+    .to(frame2, { opacity: 0, duration: 0.6, ease: 'power2.inOut' }, 2.2)
+    .call(() => { counter.textContent = '03 / 03'; }, null, 2.1)
+
+    /* ─── Frame 3 in: cream background ─── */
+    .to(frame3, { opacity: 1, duration: DUR.SLOW, ease: 'power2.inOut' }, 2.0)
+
+    /* FIX §5d — counter color switches to ink as cream frame arrives */
+    .to(counter, { color: '#1A1A18', duration: 0.3, ease: 'none' }, 2.2)
+
+    /* Counter exits cleanly before overlay */
+    .to(counter, { opacity: 0, duration: 0.4, ease: 'power2.out' }, 2.55)
+
+    /* Skip button fades out */
+    .to(skipBtn, { opacity: 0, duration: 0.3, ease: 'power2.out' }, 2.55)
+
+    /* Logo mark rises — frame3 fully opaque */
+    .to(logoMark, {
+      opacity: 1, y: 0,
+      duration: DUR.CINEMATIC, ease: EASING.OUT,
+    }, 2.6)
+
+    /* Tagline */
+    .to(taglineSmall, {
+      opacity: 1, y: 0,
+      duration: DUR.SLOW, ease: EASING.OUT,
+    }, 3.05)
+
+    /* Overlay fades: frame3 stays opaque behind it.
+       Cream → hero green = clean, definitive transition. */
+    .to(overlay, {
+      opacity: 0,
+      duration: 0.75,
+      ease: 'power2.inOut',
+    }, 3.9);
+
+    return tl;
+  }
+
+
+  /* ----------------------------------------------------------
+     PHASE 2 — HERO REVEAL SEQUENCE v3
+
+     FIX §4b  — rule width: '15%' (proportional) not '80px'
+     FIX §6a  — coords and riverHorizon split into 2 explicit .to() calls
+     FIX §9b  — content-revealed class added in onComplete to trigger
+                 the left-side vertical accent thread CSS transition
+     ---------------------------------------------------------- */
+  function runHeroSequence() {
+    const navbar       = $('#gp-navbar');
+    const heroBg       = $('#hero-bg');
+    const topRule      = $('#hero-top-rule');
+    const riverHorizon = $('#hero-river-horizon');
+    const label        = $('#hero-label');
+    const headline     = $('#hero-headline');
+    const wordInners   = $$('.word-inner', headline);
+    const rule         = $('#hero-rule');
+    const tagline      = $('#hero-tagline');
+    const ctaGroup     = $('#hero-ctas');
+    const scroll       = $('#hero-scroll');
+    const location     = $('#hero-location');
+    const coords       = $('#hero-coords');
+    const botanicals   = $$('.hero__botanical svg');
+    const content      = $('#hero-content');
+
+    /* will-change applied just-in-time */
+    gsap.set(heroBg, { willChange: 'transform' });
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        gsap.set(heroBg, { willChange: 'auto' });
+        gsap.set('.word-inner', { willChange: 'auto', clearProps: 'willChange' });
+        /* FIX §9b — activate left accent thread after content is revealed */
+        if (content) content.classList.add('content-revealed');
+      }
+    });
+
+    tl
+
+    .to(navbar, { opacity: 1, duration: DUR.MEDIUM, ease: 'power2.out' }, 0)
+
+    /* FIX §6b — fromTo from-state; dead CSS transform was already removed */
+    .fromTo(heroBg,
+      { scale: 1.08 },
+      { scale: 1.0, duration: 2.4, ease: 'power1.out' },
+    0)
+
+    /* Overline — arrives first, primes context */
+    .to(label, {
+      opacity: 1, y: 0,
+      duration: DUR.MEDIUM, ease: EASING.OUT,
+    }, 0.0)
+
+    /* Top hairline sweeps left to right */
+    .to(topRule, {
+      opacity: 1, scaleX: 1,
+      duration: 1.1, ease: EASING.OUT,
+    }, 0.3)
+
+    /* Botanicals — faster, done before headline */
+    .to(botanicals, {
+      opacity: 1, duration: 1.0,
+      stagger: 0.2, ease: 'power2.out',
+    }, 0.2)
+
+    /* Headline: 0.55s start — overline has settled */
+    .to(headline, { opacity: 1, duration: 0.01 }, 0.55)
+
+    .to(wordInners, {
+      y: '0%',
+      duration: DUR.CINEMATIC,
+      stagger: 0.08,
+      ease: EASING.OUT,
+    }, 0.58)
+
+    /* FIX §4b — rule width: '15%' of content block, not hardcoded 80px */
+    .to(rule, {
+      width: '15%',
+      opacity: 1,
+      duration: DUR.SLOW,
+      ease: EASING.OUT,
+    }, 1.0)
+
+    .to(tagline, {
+      opacity: 1, y: 0,
+      duration: DUR.MEDIUM, ease: EASING.OUT,
+    }, 1.2)
+
+    .to(ctaGroup, {
+      opacity: 1, y: 0,
+      duration: DUR.SLOW, ease: EASING.OUT,
+    }, 1.5)
+
+    .to(scroll, {
+      opacity: 1, duration: DUR.SLOW, ease: 'power2.out',
+    }, 1.8)
+
+    .to(location, {
+      opacity: 1, duration: DUR.MEDIUM, ease: 'power2.out',
+    }, 1.9)
+
+    /* FIX §6a — split array into two explicit calls at same time position */
+    .to(coords, {
+      opacity: 1, duration: DUR.CINEMATIC, ease: 'power1.out',
+    }, 2.0)
+
+    .to(riverHorizon, {
+      opacity: 1, duration: DUR.CINEMATIC, ease: 'power1.out',
+    }, 2.0);
+
+    return tl;
+  }
+
+
+  /* ----------------------------------------------------------
+     NAVBAR SCROLL
+     ---------------------------------------------------------- */
+  function initNavbarScroll() {
+    const navbar = $('#gp-navbar');
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          navbar.classList.toggle('scrolled', window.scrollY > 60);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true });
+  }
+
+
+  /* ----------------------------------------------------------
+     MOBILE NAV
+     FIX §7b — orphaned exit animations cancelled on close
+     ---------------------------------------------------------- */
+  function initMobileNav() {
+    const btn     = $('#nav-hamburger');
+    const overlay = $('#nav-mobile-overlay');
+    if (!btn || !overlay) return;
+
+    const mobileLinks = $$('.nav-mobile-links a', overlay);
+    let open = false;
+
+    function openNav() {
+      open = true;
+      /* Restore transition-delays before opening */
+      mobileLinks.forEach((a, i) => {
+        a.style.transitionDelay = '';
+      });
+      btn.classList.add('open');
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      btn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeNav() {
+      open = false;
+      /* FIX §7b — cancel orphaned exit animations by removing transition-delay */
+      mobileLinks.forEach(a => { a.style.transitionDelay = '0ms'; });
+      btn.classList.remove('open');
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      btn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      /* Restore delays after overlay fade completes (420ms) */
+      setTimeout(() => {
+        mobileLinks.forEach(a => { a.style.transitionDelay = ''; });
+      }, 420);
+    }
+
+    btn.addEventListener('click', () => open ? closeNav() : openNav());
+    overlay.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', closeNav);
+    });
+  }
+
+
+  /* ----------------------------------------------------------
+     HERO PARALLAX
+     FIX §8a — threshold: 0 → 0.05 (eliminates single-pixel trigger)
+     ---------------------------------------------------------- */
+  function initHeroParallax() {
+    const heroBg = $('#hero-bg');
+    const heroEl = $('#hero');
+    if (!heroBg || !heroEl) return;
+
+    let ticking = false;
+
+    const scrollHandler = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          gsap.set(heroBg, { y: window.scrollY * -0.28, force3D: true });
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    /* FIX §8a — threshold: 0.05. No single-pixel trigger edge case. */
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        window.addEventListener('scroll', scrollHandler, { passive: true });
+      } else {
+        window.removeEventListener('scroll', scrollHandler);
+        gsap.set(heroBg, { y: 0 });
+      }
+    }, { threshold: 0.05 });
+
+    observer.observe(heroEl);
+  }
+
+
+  /* ----------------------------------------------------------
+     INIT
+     ---------------------------------------------------------- */
+  function init() {
+    if (typeof ScrollTrigger !== 'undefined') {
+      gsap.registerPlugin(ScrollTrigger);
+    }
+
+    /* Set all initial states */
+    gsap.set('#gp-intro', { opacity: 1 });
+    gsap.set('#gp-navbar', { opacity: 0 });
+    gsap.set('.intro-logo-mark', { opacity: 0, y: 14 });
+    gsap.set('.intro-tagline-small', { opacity: 0, y: 8 });
+    gsap.set('.intro-frame', { opacity: 0 });
+    gsap.set('#intro-counter', { opacity: 0 });
+    gsap.set('#intro-skip', { opacity: 0 });
+    gsap.set('#frame-1-photo', { scale: 1.06 });
+    gsap.set('#frame-2-photo', { scale: 1.06 });
+    gsap.set('#hero-label', { opacity: 0, y: 10 });
+    gsap.set('#hero-headline', { opacity: 0 });
+    gsap.set('.word-inner', { y: '110%' });
+    gsap.set('#hero-rule', { width: 0, opacity: 0 });
+    gsap.set('#hero-tagline', { opacity: 0, y: 16 });
+    gsap.set('#hero-ctas', { opacity: 0, y: 20 });
+    gsap.set('#hero-scroll', { opacity: 0 });
+    gsap.set('#hero-location', { opacity: 0 });
+    gsap.set('#hero-coords', { opacity: 0 });
+    gsap.set('#hero-river-horizon', { opacity: 0 });
+    gsap.set('#hero-top-rule', { opacity: 0, scaleX: 0 });
+    gsap.set('.hero__botanical svg', { opacity: 0 });
+
+    document.fonts.ready.then(() => {
+      runIntroSequence();
+      initNavbarScroll();
+      initMobileNav();
+      initHeroParallax();
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})();
+
+/* Modules 3-10 JS */
+
+
+  // Statement Section Animation
+  const statementText = document.getElementById('statement-text');
+  if (statementText) {
+    ScrollTrigger.create({
+      trigger: '#statement',
+      start: 'top 60%',
+      onEnter: () => {
+        document.getElementById('statement').classList.add('is-active');
+        gsap.to('.split-word-inner', {
+          y: 0,
+          duration: 1,
+          stagger: 0.1,
+          ease: 'power3.out',
+          delay: 0.2
+        });
+      }
+    });
+  }
+
+  // ScrollReveal Utility
+  const srElements = document.querySelectorAll('.sr');
+  srElements.forEach(el => {
+    ScrollTrigger.create({
+      trigger: el,
+      start: 'top 85%',
+      toggleClass: 'revealed',
+      once: true
+    });
+  });
+
+  // Carousel
+  const track = document.getElementById('carousel-track');
+  if (track) {
+    const next = document.getElementById('carousel-next');
+    const prev = document.getElementById('carousel-prev');
+    const slides = track.querySelectorAll('.dish-slide');
+    const count = document.getElementById('carousel-count');
+    const progress = document.getElementById('carousel-progress-fill');
+
+    const updateCount = () => {
+      const scrollPos = track.scrollLeft;
+      const slideWidth = slides[0].offsetWidth;
+      const index = Math.round(scrollPos / slideWidth);
+      count.textContent = `0${index + 1} / 0${slides.length}`;
+      progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+    };
+
+    track.addEventListener('scroll', () => { requestAnimationFrame(updateCount); });
+    next.addEventListener('click', () => { track.scrollBy({ left: slides[0].offsetWidth, behavior: 'smooth' }); });
+    prev.addEventListener('click', () => { track.scrollBy({ left: -slides[0].offsetWidth, behavior: 'smooth' }); });
+
+    // Curtain reveal
+    slides.forEach((slide, i) => {
+      ScrollTrigger.create({
+        trigger: slide,
+        start: 'left 80%',
+        horizontal: true,
+        scroller: track,
+        onEnter: () => gsap.to(`#curtain-${i+1}`, { scaleX: 0, duration: 1, ease: 'power2.inOut' })
+      });
+    });
+  }
+
+  // Story Curtain
+  ScrollTrigger.create({
+    trigger: '#story',
+    start: 'top 65%',
+    onEnter: () => document.getElementById('story').classList.add('is-visible')
+  });
+
+  // Events Stagger
+  ScrollTrigger.create({
+    trigger: '#events',
+    start: 'top 70%',
+    onEnter: () => {
+      gsap.to('.event-card', {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        stagger: 0.15,
+        ease: 'power2.out'
+      });
+    }
+  });
+
+  // Scroll Progress
+  window.addEventListener('scroll', () => {
+    const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+    const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const scrolled = (winScroll / height) * 100;
+    document.getElementById('scroll-progress').style.width = scrolled + '%';
+  });
+
+  // Dine/Celebrate Parallax
+  const panels = document.querySelectorAll('.panel');
+  panels.forEach(panel => {
+    panel.addEventListener('mousemove', (e) => {
+      const rect = panel.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      
+      const bg = panel.querySelector('.panel__bg');
+      if (bg) {
+        bg.style.transform = `scale(1.05) translate(${x * -12}px, ${y * -8}px)`;
+      }
+      const pObj = panel.querySelector('.panel__parallax-obj');
+      if (pObj) {
+        pObj.style.transform = `translate(${x * 20}px, ${y * 15}px)`;
+      }
+    });
+    panel.addEventListener('mouseleave', () => {
+      const bg = panel.querySelector('.panel__bg');
+      if (bg) bg.style.transform = `scale(1.05) translate(0, 0)`;
+      const pObj = panel.querySelector('.panel__parallax-obj');
+      if (pObj) pObj.style.transform = `translate(0, 0)`;
+    });
+  });
+</script>
+
+</body>
+</html>
